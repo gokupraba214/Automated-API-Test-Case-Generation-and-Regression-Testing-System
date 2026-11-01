@@ -4,24 +4,26 @@
 
 This document tracks implementation work for the API Testing & Regression
 Platform. Tasks should be completed incrementally, tested, and marked complete
-only after verification.
+only after verification. Decisions referenced as `ADR-NNN` are in
+[DECISIONS.md](DECISIONS.md).
 
 **Status legend:** `[ ]` Not started · `[x]` Completed · `[-]` In progress
 
 ## Current Focus
 
 > [!NOTE]
-> **Current phase:** Phase 1 — Project Setup\
-> **Current milestone:** Create repository and establish the local development environment.\
-> **Next task:** Initialise the frontend and backend projects after confirming the repository structure.
+> **Current phase:** Phase 1 — Project Setup and Tooling\
+> **Current milestone:** Establish the local development environment, tooling, and CI.\
+> **Next task:** Initialise the backend (`uv`, FastAPI) and frontend (Next.js) projects.
 
 ## Roadmap Overview
 
 ```mermaid
 flowchart LR
-    P1[1. Project Setup] --> P2[2. Auth]
-    P2 --> P3[3. Projects]
-    P3 --> P4[4. OpenAPI Specs]
+    P0[0. Planning] --> P1[1. Setup & Tooling]
+    P1 --> P2[2. Auth]
+    P2 --> P3[3. Projects & Target Config]
+    P3 --> P4[4. Specs & Versioning]
     P4 --> P5[5. Test Generation]
     P5 --> P6[6. Execution Engine]
     P6 --> P7[7. Regression]
@@ -31,189 +33,212 @@ flowchart LR
 
 | Phase | Name | Status | Acceptance criteria |
 |-------|------|--------|---------------------|
-| 1 | [Project Setup](#phase-1--project-setup) | In progress | App starts locally; frontend reaches backend health endpoint; backend connects to PostgreSQL. |
+| 0 | [Planning and Documentation](#phase-0--planning-and-documentation) | Done | Requirements, architecture, database design, and decisions documented. |
+| 1 | [Project Setup and Tooling](#phase-1--project-setup-and-tooling) | Next | Stack runs via Docker Compose; frontend reaches backend health endpoint; backend connects to PostgreSQL; pre-commit and CI pass. |
 | 2 | [Authentication and Authorization](#phase-2--authentication-and-authorization) | Not started | Users can register and sign in; unauthorised users cannot access protected resources. |
-| 3 | [API Project Management](#phase-3--api-project-management) | Not started | Authenticated users can manage their own API projects. |
-| 4 | [OpenAPI Specification Management](#phase-4--openapi-specification-management) | Not started | Users can upload a valid spec and inspect its parsed operations. |
-| 5 | [Automated Test Case Generation](#phase-5--automated-test-case-generation) | Not started | Explainable draft tests are generated and can be reviewed and managed. |
-| 6 | [API Test Execution Engine](#phase-6--api-test-execution-engine) | Not started | Users can execute selected tests safely and inspect persisted results. |
-| 7 | [Regression Testing](#phase-7--regression-testing) | Not started | Users can compare compatible runs and see which outcomes changed. |
-| 8 | [Dashboard and Reporting](#phase-8--dashboard-and-reporting) | Not started | Users can understand project test health and navigate to detailed results. |
-| 9 | [Quality, Deployment, and Release](#phase-9--quality-deployment-and-release) | Not started | Core workflow is tested, documented, and deployable. |
+| 3 | [Projects and Target Configuration](#phase-3--projects-and-target-configuration) | Not started | Users manage their own projects, confirm target authorisation, and configure safety settings and target credentials. |
+| 4 | [OpenAPI Specification Management](#phase-4--openapi-specification-management) | Not started | Users upload specs, see operations and version changes; affected tests are flagged stale. |
+| 5 | [Automated Test Case Generation](#phase-5--automated-test-case-generation) | Not started | Explainable draft tests are generated idempotently and can be reviewed and managed. |
+| 6 | [API Test Execution Engine](#phase-6--api-test-execution-engine) | Not started | Runs execute safely in the background with progress, cancellation, target auth, and snapshots. |
+| 7 | [Regression Testing](#phase-7--regression-testing) | Not started | Users compare two runs and see classified changes. |
+| 8 | [Dashboard and Reporting](#phase-8--dashboard-and-reporting) | Not started | Users understand project test health and navigate to details. |
+| 9 | [Quality, Deployment, and Release](#phase-9--quality-deployment-and-release) | Not started | Core workflow is tested end-to-end, documented, and deployable with Docker Compose. |
 
 ---
 
-## Phase 1 — Project Setup
-
-### Repository and tooling
+## Phase 0 — Planning and Documentation
 
 - [x] Create GitHub repository.
-- [x] Add the initial documentation files.
-- [ ] Create frontend and backend directories.
-- [ ] Add `.gitignore` and `.env.example`.
-- [ ] Add a root README with setup instructions.
-- [ ] Establish the initial Git branch and commit conventions.
+- [x] Add the initial documentation under `docs/`.
+- [x] Review documentation for inconsistencies and gaps.
+- [x] Record architectural decisions (`DECISIONS.md`, ADR-001 to ADR-017).
+- [x] Design the initial database schema (`DATABASE.md`).
+- [x] Revise PRD, architecture, rules, tasks, and memory.
 
-### Frontend
+## Phase 1 — Project Setup and Tooling
 
-- [ ] Initialise Next.js with TypeScript.
-- [ ] Configure Tailwind CSS.
-- [ ] Create the application layout.
-- [ ] Add basic navigation and placeholder dashboard.
-- [ ] Configure environment-based backend API URL.
+### Repository
+
+- [ ] Add `.gitignore`, `.env.example` (all variables from ARCHITECTURE §11), and `.editorconfig`.
+- [ ] Add `.pre-commit-config.yaml` (Ruff, Prettier, ESLint, file checks, gitleaks).
+- [ ] Add GitHub Actions CI workflow with backend and frontend jobs (ADR-014).
+- [ ] Add Dependabot configuration.
+- [ ] Update root README with setup instructions.
 
 ### Backend
 
-- [ ] Create Python virtual environment.
-- [ ] Initialise FastAPI application.
-- [ ] Add health-check endpoint.
-- [ ] Configure settings and environment variables.
+- [ ] Initialise the project with `uv` and Python 3.12 (`pyproject.toml`, `uv.lock`).
+- [ ] Configure Ruff, mypy, and pytest (`testpaths = ["tests"]`, ADR-016).
+- [ ] Initialise FastAPI with `/api/v1` router and the standard error format (ADR-017).
+- [ ] Add settings from environment variables (Pydantic Settings).
+- [ ] Add `GET /api/v1/health` (checks database connectivity).
+- [ ] Add structured logging with secret redaction helpers.
 - [ ] Add initial backend tests.
 
-### Database and local environment
+### Database
 
-- [ ] Set up PostgreSQL.
-- [ ] Configure SQLAlchemy.
-- [ ] Configure Alembic migrations.
-- [ ] Add Docker Compose for local services if appropriate.
-- [ ] Verify frontend, backend, and database can run together.
+- [ ] Configure SQLAlchemy 2.x and Alembic.
+- [ ] Add an initial empty migration and a CI migration check.
+
+### Frontend
+
+- [ ] Initialise Next.js (App Router) with TypeScript strict mode and Node.js 22.
+- [ ] Configure Tailwind CSS, ESLint, Prettier, and Vitest.
+- [ ] Configure `/api/*` rewrite to the backend (ADR-003).
+- [ ] Set up OpenAPI type generation with `openapi-typescript` and a freshness check (ADR-015).
+- [ ] Create the application shell and placeholder dashboard showing backend health.
+
+### Local environment
+
+- [ ] Add `docker-compose.yml` with `postgres`, `backend`, and `frontend` services.
+- [ ] Document `host.docker.internal` and the localhost/private network settings.
+- [ ] Verify frontend, backend, and database run together.
 
 > [!IMPORTANT]
-> **Acceptance criteria:** The application starts locally, the frontend can
-> reach the backend health endpoint, and the backend can connect to PostgreSQL.
+> **Acceptance criteria:** `docker compose up` starts the stack, the frontend
+> shows the backend health status, the backend connects to PostgreSQL, and
+> pre-commit and CI pass.
 
 ## Phase 2 — Authentication and Authorization
 
-- [ ] Design the user model.
-- [ ] Implement registration.
-- [ ] Implement password hashing.
-- [ ] Implement login and logout/session handling.
-- [ ] Add protected backend routes.
-- [ ] Add frontend authentication screens.
-- [ ] Add frontend route protection.
-- [ ] Enforce resource ownership on backend endpoints.
-- [ ] Test invalid credentials and unauthorized access.
+- [ ] Create `users` and `user_sessions` tables (DATABASE.md).
+- [ ] Implement registration (respecting `REGISTRATION_ENABLED`) with Argon2id hashing.
+- [ ] Implement login, logout, and revocable cookie sessions (ADR-003).
+- [ ] Implement failed-login lockout.
+- [ ] Enforce the CSRF header on state-changing requests.
+- [ ] Add current-user dependency and protected routes.
+- [ ] Add frontend sign-in/registration screens and route protection.
+- [ ] Test invalid credentials, lockout, expired/revoked sessions, and unauthorised access.
 
 > [!IMPORTANT]
 > **Acceptance criteria:** A user can register and sign in, and protected
 > resources cannot be accessed by unauthorised users.
 
-## Phase 3 — API Project Management
+## Phase 3 — Projects and Target Configuration
 
-- [ ] Design the API project model.
-- [ ] Implement create/list/view/update/delete endpoints.
-- [ ] Associate projects with their owner.
-- [ ] Build project list UI.
-- [ ] Build create/edit project UI.
-- [ ] Build project overview page.
-- [ ] Add validation and ownership tests.
+- [ ] Create `api_projects` and `target_credentials` tables.
+- [ ] Implement project CRUD with ownership checks.
+- [ ] Validate base URLs (scheme, format, network policy preview) (ADR-006).
+- [ ] Implement target authorisation confirmation (`target_authorized_at`).
+- [ ] Implement safety settings: request timeout and `allow_state_changing_requests` (ADR-007).
+- [ ] Implement the secret store (Fernet) and write-only Bearer token / custom header endpoints (ADR-005).
+- [ ] Build project list, create/edit, overview, and settings UI.
+- [ ] Add validation, ownership, encryption, and masking tests.
 
 > [!IMPORTANT]
-> **Acceptance criteria:** Authenticated users can manage their own API
-> projects.
+> **Acceptance criteria:** Authenticated users manage their own projects,
+> confirm target authorisation, and configure safety settings and credentials
+> that are never shown again in plain text.
 
 ## Phase 4 — OpenAPI Specification Management
 
-- [ ] Define supported OpenAPI 3.x versions.
-- [ ] Implement JSON and YAML upload.
-- [ ] Enforce file-size and content validation.
-- [ ] Parse specification metadata.
-- [ ] Extract paths and operations.
-- [ ] Extract parameters, request bodies, schemas, and responses.
-- [ ] Store specification versions and metadata.
-- [ ] Display operations in the frontend.
-- [ ] Add valid, invalid, and edge-case parser tests.
+- [ ] Choose and verify the validation library (ADR-008).
+- [ ] Implement JSON/YAML upload with size limits, safe YAML loading, and alias/node limits.
+- [ ] Reject Swagger 2.0 and external/remote `$ref`s with clear messages.
+- [ ] Create `api_specifications` and `api_operations` tables.
+- [ ] Extract operations, compute `operation_key` and `fingerprint`.
+- [ ] Implement versioning, active version, and duplicate detection (ADR-009).
+- [ ] Compute change summaries and mark affected test cases stale.
+- [ ] Build upload, version history, change summary, and operation list UI.
+- [ ] Add parser tests: valid 3.0/3.1, invalid, Swagger 2.0, remote refs, circular refs, YAML bombs, version diffs.
 
 > [!IMPORTANT]
-> **Acceptance criteria:** A user can upload a valid specification and inspect
-> its parsed operations.
+> **Acceptance criteria:** A user can upload a valid specification, inspect its
+> operations, upload a new version, and see what changed.
 
 ## Phase 5 — Automated Test Case Generation
 
-- [ ] Define the test case data model.
-- [ ] Design a generator interface.
-- [ ] Generate valid positive cases from examples and schemas.
-- [ ] Generate missing-required-field cases.
-- [ ] Generate invalid-type and format cases.
-- [ ] Generate boundary cases from defined constraints.
-- [ ] Store generated test cases.
-- [ ] Build test case list and detail views.
-- [ ] Allow users to edit, enable, disable, and delete cases.
+- [ ] Create the `test_cases` table and assertion schema (ADR-011).
+- [ ] Design the generator interface and `generation_key` format (ADR-010).
+- [ ] Generate valid cases from examples and schemas.
+- [ ] Generate missing-required, invalid-type/format, and boundary cases.
+- [ ] Generate unauthenticated cases for operations with security requirements.
+- [ ] Set expected assertions and `generation_reason` for each case.
+- [ ] Mark cases needing input; create generated `DELETE` cases disabled.
+- [ ] Implement idempotent regeneration that never touches manual cases.
+- [ ] Implement manual case creation, edit (revision increment), enable/disable, soft delete, and mark-reviewed.
+- [ ] Build test case list, detail, and editor UI with stale/needs-input badges.
 - [ ] Add generator unit tests.
 
 > [!IMPORTANT]
-> **Acceptance criteria:** The system generates explainable draft tests from a
-> specification, and users can review and manage them.
+> **Acceptance criteria:** The system generates explainable draft tests,
+> regenerating does not create duplicates, and users can review and manage them.
 
 ## Phase 6 — API Test Execution Engine
 
-- [ ] Define test run and test result models.
-- [ ] Implement HTTP request construction.
-- [ ] Implement HTTPX execution.
-- [ ] Add request timeout and response-size limits.
-- [ ] Implement status-code assertions.
-- [ ] Implement response schema and other configured assertions.
-- [ ] Record duration and execution outcome.
-- [ ] Redact secrets from logs and stored data.
-- [ ] Add destination validation and SSRF protections.
-- [ ] Build run initiation and result views.
-- [ ] Add execution service tests using controlled test APIs.
+### Safe HTTP client
+
+- [ ] Implement scheme, DNS, and IP validation with the network policy settings (ADR-006).
+- [ ] Pin connections to validated IPs while preserving `Host` and TLS server name.
+- [ ] Implement manual redirect handling with re-validation (max 5).
+- [ ] Enforce timeouts and response read limits (ADR-013).
+
+### Runs and worker
+
+- [ ] Create `test_runs` and `test_results` tables.
+- [ ] Implement `POST /projects/{id}/runs` (202) with authorisation, state-changing confirmation, and limit checks.
+- [ ] Implement the run worker: claim with `SKIP LOCKED`, sequential execution, counters, heartbeat (ADR-004).
+- [ ] Implement cancellation and stale-run recovery on startup.
+- [ ] Apply target credentials and `auth_mode`.
+- [ ] Skip removed-operation and disallowed state-changing cases with reasons.
+
+### Results
+
+- [ ] Evaluate assertions (status code, header, JSON field, response schema, duration).
+- [ ] Store request/assertion snapshots and results with redaction and body truncation.
+- [ ] Build run start (with confirmation dialog), progress, cancel, and result inspector UI.
+- [ ] Add tests: SSRF cases (localhost, private, metadata, DNS rebinding, redirects), cancellation, recovery, redaction, limits, using a controlled test API.
 
 > [!IMPORTANT]
-> **Acceptance criteria:** Users can execute selected tests safely and inspect
-> persisted results.
+> **Acceptance criteria:** Users start a run that executes in the background,
+> watch progress, can cancel it, and inspect persisted results; blocked
+> destinations and state-changing requests are handled safely.
 
 ## Phase 7 — Regression Testing
 
-- [ ] Define run comparison rules.
-- [ ] Match comparable tests across runs.
-- [ ] Identify pass-to-fail and fail-to-pass changes.
-- [ ] Compare configured response assertions.
-- [ ] Show added, removed, and changed tests where identifiable.
-- [ ] Build comparison UI.
-- [ ] Add regression comparison tests.
+- [ ] Implement comparison by `test_case_id` with categories from ADR-010.
+- [ ] Flag definition changes using `test_case_revision`.
+- [ ] Compare status codes and per-assertion outcomes; show body differences as informational.
+- [ ] Build run comparison selector and comparison UI.
+- [ ] Add regression comparison tests (including edited, deleted, and added cases).
 
 > [!IMPORTANT]
-> **Acceptance criteria:** Users can compare compatible runs and understand
-> which test outcomes changed.
+> **Acceptance criteria:** Users compare two runs and understand which outcomes
+> changed and whether the test definition changed.
 
 ## Phase 8 — Dashboard and Reporting
 
-- [ ] Show project summary.
-- [ ] Show recent test runs.
-- [ ] Show pass/fail/error counts.
-- [ ] Show run history.
+- [ ] Show project summary and recent runs.
+- [ ] Show pass/fail/error/skipped counts and run history.
 - [ ] Add filters and search where useful.
-- [ ] Provide a readable test report.
-- [ ] Consider report export.
+- [ ] Provide a readable run report page.
+- [ ] Consider report export (FR-13, format to be decided).
 
 > [!IMPORTANT]
-> **Acceptance criteria:** Users can understand project test health and
-> navigate to detailed results.
+> **Acceptance criteria:** Users understand project test health and navigate to
+> detailed results.
 
 ## Phase 9 — Quality, Deployment, and Release
 
-- [ ] Run frontend and backend test suites.
-- [ ] Add integration tests for the main workflow.
-- [ ] Review security and data-retention behaviour.
+- [ ] Add Playwright end-to-end test for the main workflow.
+- [ ] Review security (SSRF, auth, redaction) and data deletion behaviour.
 - [ ] Improve error messages and empty states.
-- [ ] Document local setup and configuration.
-- [ ] Prepare production environment configuration.
-- [ ] Build and verify Docker images if used.
-- [ ] Deploy a test/staging version.
+- [ ] Document self-hosted setup, configuration, upgrades, and backups.
+- [ ] Build and verify production Docker images.
 - [ ] Tag the first usable release.
 
 > [!IMPORTANT]
-> **Acceptance criteria:** The core workflow is tested, documented, and
-> deployable.
+> **Acceptance criteria:** The core workflow is tested end-to-end, documented,
+> and deployable with Docker Compose.
 
 ## Later / Optional Work
 
-- [ ] Target API authentication profiles.
-- [ ] Reusable environments and variables.
-- [ ] Background execution and cancellation.
+- [ ] Additional target auth (OAuth, cookies), reusable environments and variables.
+- [ ] Request chaining and test data setup/teardown.
+- [ ] Parallel execution within a run; SSE/WebSocket progress.
+- [ ] Automatic data-retention policies.
 - [ ] Scheduled test runs.
-- [ ] CLI runner.
-- [ ] CI/CD integrations.
+- [ ] CLI runner and CI/CD integrations.
 - [ ] Team collaboration and role management.
-- [ ] Additional protocols or specification formats.
+- [ ] Additional protocols or specification formats (Swagger 2.0, multi-file specs).
+- [ ] Hosted/multi-tenant mode.
