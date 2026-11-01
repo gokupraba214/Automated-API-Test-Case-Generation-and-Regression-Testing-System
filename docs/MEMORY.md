@@ -9,88 +9,102 @@
 | | |
 |---|---|
 | **Working name** | API Testing & Regression Platform |
+| **Repository** | `gokupraba214/Automated-API-Test-Case-Generation-and-Regression-Testing-System` (also referred to as `api-testing-platform`) |
 | **Project type** | Personal software development project |
+| **Deployment** | Self-hosted, local-first (Docker Compose) |
 | **Primary purpose** | Import OpenAPI specifications, generate API test cases, execute tests, retain results, and identify regressions between runs. |
 
 This is a practical software product, not an academic FYP deliverable.
 Prioritise working software and maintainable implementation over academic report
 writing.
 
-## 2. Product Scope
+## 2. Documentation Map
+
+| Document | Use it for |
+|----------|-----------|
+| [PRD.md](PRD.md) | What to build and what is out of scope |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Components, run lifecycle, security, configuration |
+| [DATABASE.md](DATABASE.md) | Tables, relationships, constraints |
+| [DECISIONS.md](DECISIONS.md) | Why things are the way they are (ADRs) |
+| [RULES.md](RULES.md) | Coding standards, safety rules, tooling |
+| [DESIGN.md](DESIGN.md) | UI direction and status labels |
+| [TASK.md](TASK.md) | Roadmap and current tasks |
+
+## 3. Product Scope
 
 | In scope (initial) | Excluded (initial) |
 |--------------------|--------------------|
-| 1. User authentication | Load testing |
-| 2. API project management | Browser testing |
-| 3. OpenAPI 3.x JSON/YAML import and parsing | GraphQL / gRPC |
-| 4. Specification-driven test case generation | AI-generated tests |
-| 5. Test case review and management | Advanced CI/CD orchestration |
-| 6. HTTP API test execution | |
-| 7. Test run history and result storage | |
-| 8. Regression comparison | |
-| 9. Dashboard and reporting | |
+| Authentication (cookie sessions) | Hosted / multi-tenant mode |
+| Projects with target authorisation and safety settings | Load and browser testing |
+| Bearer token and custom header target auth | OAuth / cookie target auth, environments, variables |
+| OpenAPI 3.0/3.1 single-file import with versioning and stale detection | Swagger 2.0, remote `$ref`s |
+| Deterministic test generation and management | AI-generated tests, request chaining |
+| Background execution with progress and cancellation | Parallel requests within a run, Celery/Redis |
+| Result snapshots and regression comparison | Scheduled runs, CLI, CI/CD integration |
+| Dashboard and run reports | Team collaboration |
 
-## 3. Proposed Technology Stack
-
-These choices are initial proposals and should be confirmed during setup.
+## 4. Technology Stack
 
 | Layer | Choice |
 |-------|--------|
-| Frontend | Next.js + TypeScript |
+| Frontend | Next.js (App Router) + TypeScript, Node.js 22 LTS, npm |
 | Styling | Tailwind CSS |
-| Backend | Python + FastAPI |
-| Database | PostgreSQL |
-| ORM | SQLAlchemy |
-| Migrations | Alembic |
-| HTTP client | HTTPX |
-| Local environment | Docker Compose where useful |
+| Backend | Python 3.12 + FastAPI + Pydantic v2, `uv` |
+| Database | PostgreSQL 16 |
+| ORM / migrations | SQLAlchemy 2.x / Alembic |
+| HTTP client | HTTPX behind a safe HTTP client |
+| Tooling | Ruff, mypy, pytest, ESLint, Prettier, Vitest, pre-commit, GitHub Actions |
+| Local environment | Docker Compose (postgres, backend, frontend) |
 
-## 4. Important Engineering Decisions
+## 5. Key Decisions (summary)
 
-- Keep frontend and backend as separate applications.
-- Keep route handlers thin and put business logic in services.
-- Separate specification parsing, test generation, execution, and regression comparison.
-- Generate initial tests deterministically from specification data; do not introduce AI/ML without a clear product reason.
-- Let users review generated tests before execution.
-- Persist test runs and individual results.
-- Apply strict outbound-request safeguards to reduce SSRF risk.
-- Never commit secrets or real `.env` files.
-- Use database migrations for schema changes.
-- Build incrementally and verify each milestone.
+Full rationale in [DECISIONS.md](DECISIONS.md).
 
-## 5. Current Status
+| ADR | Decision |
+|-----|----------|
+| 001 | Self-hosted, local-first; operator controls network policy |
+| 003 | Same-origin cookie sessions via Next.js `/api` rewrite; Argon2id; DB sessions |
+| 004 | Background runs via a DB-backed queue and in-process worker; polling progress; cooperative cancellation |
+| 005 | Bearer token + custom headers per project, Fernet-encrypted, write-only |
+| 006 | Safe HTTP client: localhost/private blocked unless enabled; metadata always blocked; IP pinning; redirect checks |
+| 007 | State-changing methods skipped unless allowed; run confirmation; generated `DELETE` disabled |
+| 008 | OpenAPI 3.0/3.1 single file, local `$ref` only, stored in PostgreSQL |
+| 009 | Spec versions with operation keys and fingerprints; changed → stale (runnable), removed → stale (skipped) |
+| 010 | Test case UUID is identity; `revision` + result snapshots; `generation_key` for idempotent regeneration |
+| 011–013 | Assertion types, status vocabulary, limits and retention |
+| 014–017 | Tooling/CI, generated TS client, pytest naming, `/api/v1` + error format |
 
-**Overall status:** Planning / repository setup\
-**Current phase:** Phase 1 — Project Setup
+## 6. Current Status
+
+**Overall status:** Planning complete; implementation not started\
+**Current phase:** Phase 1 — Project Setup and Tooling
 
 <table>
-<tr><th>Completed</th><th>In progress</th><th>Not yet started</th></tr>
+<tr><th>Completed</th><th>Next</th><th>Not yet started</th></tr>
 <tr valign="top">
 <td>
 
-- [x] Initial product direction agreed
-- [x] Initial PRD prepared
-- [x] Initial architecture proposal prepared
-- [x] Development rules prepared
-- [x] UI/UX design direction prepared
-- [x] Development roadmap prepared
-- [x] Initial project memory prepared
 - [x] GitHub repository created
+- [x] Documentation moved to `docs/`
+- [x] Documentation review completed
+- [x] PRD, architecture, rules, tasks revised
+- [x] `DATABASE.md` and `DECISIONS.md` created
 
 </td>
 <td>
 
-- [ ] Confirm technology stack and repository setup
-- [ ] Initialise frontend and backend applications
+- [ ] Initialise backend and frontend
+- [ ] Tooling, pre-commit, and CI
+- [ ] Docker Compose and health check
 
 </td>
 <td>
 
-- Authentication implementation
-- API project management
-- OpenAPI import and parsing
-- Test case generation
-- Test execution
+- Authentication
+- Projects and target configuration
+- Specification management
+- Test generation
+- Execution engine
 - Regression comparison
 - Dashboard and reporting
 
@@ -98,45 +112,18 @@ These choices are initial proposals and should be confirmed during setup.
 </tr>
 </table>
 
-## 6. Current Folder Structure
+## 7. Open Questions
 
-The intended root structure is:
+| # | Question | Notes |
+|---|----------|-------|
+| 1 | Exact patch versions of dependencies | Pin during Phase 1 |
+| 2 | Final OpenAPI validation library | Confirm in Phase 4 (ADR-008) |
+| 3 | Report export format (FR-13) | HTML, JSON, or both — decide in Phase 8 |
+| 4 | Encryption key rotation for target credentials | Needed before first release |
+| 5 | Whether to cache comparison results (`run_comparisons`) | Computed on request in v1 |
+| 6 | Project licence (open source or private) | Owner decision |
 
-```text
-api-testing-platform/
-├── frontend/
-├── backend/
-├── docs/
-│   ├── PRD.md
-│   ├── ARCHITECTURE.md
-│   ├── RULES.md
-│   ├── DESIGN.md
-│   ├── TASK.md
-│   └── MEMORY.md
-├── .env.example
-├── .gitignore
-├── docker-compose.yml
-└── README.md
-```
-
-> [!TIP]
-> Create implementation directories as they become necessary rather than
-> creating empty folders for every future feature.
-
-## 7. Known Open Decisions
-
-| # | Decision | Status |
-|---|----------|--------|
-| 1 | Confirm exact Next.js and Python versions. | Open |
-| 2 | Confirm package manager and dependency management approach. | Open |
-| 3 | Decide whether authentication uses secure cookie sessions or bearer tokens. | Open |
-| 4 | Decide how uploaded specification files and versions are stored. | Open |
-| 5 | Decide when background execution becomes necessary. | Open |
-| 6 | Define supported OpenAPI 3.x versions and reference resolution behaviour. | Open |
-| 7 | Define safe target-host allowlisting and outbound network policy. | Open |
-| 8 | Decide response-body retention and redaction defaults. | Open |
-
-Record significant decisions here when they are made.
+Record significant decisions in `DECISIONS.md` and summarise them here.
 
 ## 8. Working Agreement for AI-Assisted Development
 
@@ -145,14 +132,14 @@ Record significant decisions here when they are made.
 - Do not assume a task has been completed unless verified.
 - Make focused changes and explain important trade-offs.
 - Run relevant checks and report their actual outcomes.
-- Update `TASK.md` and this file after meaningful progress.
+- Update `TASK.md` and this file after meaningful progress; add ADRs for significant decisions.
 - Ask before making major changes to the agreed architecture or product scope.
+- Do not add infrastructure without a recorded decision.
 
 ## 9. Next Session Starting Point
 
-- [x] Confirm the GitHub repository has been created.
-- [x] Place these documents under the repository's `docs/` directory.
-- [ ] Confirm the proposed technology stack.
-- [ ] Initialise Next.js and FastAPI.
-- [ ] Connect the backend to PostgreSQL.
-- [ ] Verify the frontend-to-backend health-check flow.
+1. Read `TASK.md` Phase 1.
+2. Initialise the backend with `uv` and FastAPI; add the health endpoint.
+3. Initialise the frontend with Next.js and the `/api` rewrite.
+4. Add Docker Compose, `.env.example`, pre-commit, and CI.
+5. Verify the frontend-to-backend health-check flow.
