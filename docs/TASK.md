@@ -14,7 +14,8 @@ only after verification. Decisions referenced as `ADR-NNN` are in
 > [!NOTE]
 > **Current phase:** Phase 1 — Project Setup and Tooling\
 > **Current milestone:** Establish the local development environment, tooling, and CI.\
-> **Next task:** Initialise the backend (`uv`, FastAPI) and frontend (Next.js) projects.
+> **Done:** Task 1 — project foundation (backend and frontend initialised, health endpoint, placeholder dashboard, lint/format configs).\
+> **Next task:** Database setup (SQLAlchemy, Alembic, health check database connectivity), then Docker Compose, pre-commit, and CI.
 
 ## Roadmap Overview
 
@@ -34,7 +35,7 @@ flowchart LR
 | Phase | Name | Status | Acceptance criteria |
 |-------|------|--------|---------------------|
 | 0 | [Planning and Documentation](#phase-0--planning-and-documentation) | Done | Requirements, architecture, database design, and decisions documented. |
-| 1 | [Project Setup and Tooling](#phase-1--project-setup-and-tooling) | Next | Stack runs via Docker Compose; frontend reaches backend health endpoint; backend connects to PostgreSQL; pre-commit and CI pass. |
+| 1 | [Project Setup and Tooling](#phase-1--project-setup-and-tooling) | In progress | Stack runs via Docker Compose; frontend reaches backend health endpoint; backend connects to PostgreSQL; pre-commit and CI pass. |
 | 2 | [Authentication and Authorization](#phase-2--authentication-and-authorization) | Not started | Users can register and sign in; unauthorised users cannot access protected resources. |
 | 3 | [Projects and Target Configuration](#phase-3--projects-and-target-configuration) | Not started | Users manage their own projects, confirm target authorisation, and configure safety settings and target credentials. |
 | 4 | [OpenAPI Specification Management](#phase-4--openapi-specification-management) | Not started | Users upload specs, see operations and version changes; affected tests are flagged stale. |
@@ -59,21 +60,21 @@ flowchart LR
 
 ### Repository
 
-- [ ] Add `.gitignore`, `.env.example` (all variables from ARCHITECTURE §11), and `.editorconfig`.
+- [x] Add `.gitignore`, `.env.example` (all variables from ARCHITECTURE §11), and `.editorconfig`.
 - [ ] Add `.pre-commit-config.yaml` (Ruff, Prettier, ESLint, file checks, gitleaks).
 - [ ] Add GitHub Actions CI workflow with backend and frontend jobs (ADR-014).
 - [ ] Add Dependabot configuration.
-- [ ] Update root README with setup instructions.
+- [x] Update root README with setup instructions (local, without Docker; Docker steps follow with Compose).
 
 ### Backend
 
-- [ ] Initialise the project with `uv` and Python 3.12 (`pyproject.toml`, `uv.lock`).
-- [ ] Configure Ruff, mypy, and pytest (`testpaths = ["tests"]`, ADR-016).
-- [ ] Initialise FastAPI with `/api/v1` router and the standard error format (ADR-017).
-- [ ] Add settings from environment variables (Pydantic Settings).
-- [ ] Add `GET /api/v1/health` (checks database connectivity).
+- [x] Initialise the project with `uv` and Python 3.12 (`pyproject.toml`, `uv.lock`).
+- [x] Configure Ruff, mypy, and pytest (`testpaths = ["tests"]`, ADR-016).
+- [x] Initialise FastAPI with `/api/v1` router and the standard error format (ADR-017).
+- [x] Add settings from environment variables (Pydantic Settings).
+- [-] Add `GET /api/v1/health` (checks database connectivity). *Endpoint added; database check pending the database task.*
 - [ ] Add structured logging with secret redaction helpers.
-- [ ] Add initial backend tests.
+- [x] Add initial backend tests (health endpoint and error format).
 
 ### Database
 
@@ -82,11 +83,11 @@ flowchart LR
 
 ### Frontend
 
-- [ ] Initialise Next.js (App Router) with TypeScript strict mode and Node.js 22.
-- [ ] Configure Tailwind CSS, ESLint, Prettier, and Vitest.
-- [ ] Configure `/api/*` rewrite to the backend (ADR-003).
+- [x] Initialise Next.js (App Router) with TypeScript strict mode and Node.js 22.
+- [-] Configure Tailwind CSS, ESLint, Prettier, and Vitest. *Tailwind, ESLint, and Prettier done; Vitest pending.*
+- [x] Configure `/api/*` rewrite to the backend (ADR-003).
 - [ ] Set up OpenAPI type generation with `openapi-typescript` and a freshness check (ADR-015).
-- [ ] Create the application shell and placeholder dashboard showing backend health.
+- [x] Create the application shell and placeholder dashboard showing backend health.
 
 ### Local environment
 
