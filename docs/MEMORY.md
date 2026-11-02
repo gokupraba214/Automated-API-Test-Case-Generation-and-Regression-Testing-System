@@ -76,7 +76,7 @@ Full rationale in [DECISIONS.md](DECISIONS.md).
 
 ## 6. Current Status
 
-**Overall status:** Planning complete; implementation not started\
+**Overall status:** Project foundation in place; Phase 1 in progress\
 **Current phase:** Phase 1 — Project Setup and Tooling
 
 <table>
@@ -89,13 +89,17 @@ Full rationale in [DECISIONS.md](DECISIONS.md).
 - [x] Documentation review completed
 - [x] PRD, architecture, rules, tasks revised
 - [x] `DATABASE.md` and `DECISIONS.md` created
+- [x] Backend initialised (`uv`, Python 3.12, FastAPI, `/api/v1`, error format, settings, health endpoint, Ruff/mypy/pytest)
+- [x] Frontend initialised (Next.js 16 App Router, TypeScript strict, Tailwind, ESLint/Prettier, `/api` rewrite, placeholder dashboard)
+- [x] `.gitignore`, `.env.example`, `.editorconfig`
 
 </td>
 <td>
 
-- [ ] Initialise backend and frontend
-- [ ] Tooling, pre-commit, and CI
-- [ ] Docker Compose and health check
+- [ ] Database (SQLAlchemy, Alembic) and health check DB connectivity
+- [ ] Pre-commit, CI, and Dependabot
+- [ ] Docker Compose
+- [ ] Vitest, structured logging, generated API types (ADR-015)
 
 </td>
 <td>
@@ -116,7 +120,7 @@ Full rationale in [DECISIONS.md](DECISIONS.md).
 
 | # | Question | Notes |
 |---|----------|-------|
-| 1 | Exact patch versions of dependencies | Pin during Phase 1 |
+| 1 | Exact patch versions of dependencies | Locked in `backend/uv.lock` and `frontend/package-lock.json` (Next.js 16.4.4, React 19.3, FastAPI 0.162). `npm audit` reports 16 moderate dev-only advisories via `minimatch` in the ESLint toolchain; revisit when upstream fixes land. |
 | 2 | Final OpenAPI validation library | Confirm in Phase 4 (ADR-008) |
 | 3 | Report export format (FR-13) | HTML, JSON, or both — decide in Phase 8 |
 | 4 | Encryption key rotation for target credentials | Needed before first release |
@@ -138,8 +142,17 @@ Record significant decisions in `DECISIONS.md` and summarise them here.
 
 ## 9. Next Session Starting Point
 
-1. Read `TASK.md` Phase 1.
-2. Initialise the backend with `uv` and FastAPI; add the health endpoint.
-3. Initialise the frontend with Next.js and the `/api` rewrite.
-4. Add Docker Compose, `.env.example`, pre-commit, and CI.
-5. Verify the frontend-to-backend health-check flow.
+1. Read `TASK.md` Phase 1 (remaining unchecked items).
+2. Add SQLAlchemy 2.x and Alembic; make `GET /api/v1/health` check database connectivity.
+3. Add Docker Compose (`postgres`, `backend`, `frontend`).
+4. Add pre-commit, GitHub Actions CI, and Dependabot.
+5. Add Vitest, structured logging with redaction, and `openapi-typescript` generation.
+
+**Implementation notes**
+
+- Backend entry point: `backend/app/main.py` (`create_app()`); routes are mounted under `/api/v1` by `app/api/router.py`; OpenAPI is served at `/api/v1/openapi.json`.
+- Settings (`app/core/config.py`) read the repository-root `.env`, then `backend/.env`, then environment variables. `DATABASE_URL` and `SECRET_ENCRYPTION_KEY` are optional until the database and secret store exist.
+- The frontend proxies `/api/*` to `BACKEND_URL` (server-side, default `http://localhost:8000`). `next.config.ts` resolves it from the process env / `frontend/.env*`, then the repository-root `.env` (only `BACKEND_URL` is read from it), then the default; the value is fixed at `next dev` start or `next build` time.
+- The error handlers keep `HTTPException` headers (e.g. `Allow` on 405, `WWW-Authenticate`). Status codes that are not in `HTTPStatus` (such as 599) map to code `http_error` instead of raising. `src/lib/api/health.ts` holds a temporary hand-written type until ADR-015 generation is added.
+- `next.config.ts` sets `agentRules: false` so `next dev` does not generate an `AGENTS.md` file.
+- Starlette emits a deprecation warning about `httpx` in `TestClient`; harmless for now, revisit when the safe HTTP client is built (Phase 6).
