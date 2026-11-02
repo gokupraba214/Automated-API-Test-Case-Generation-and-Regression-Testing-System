@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.testclient import TestClient
 
 from app.core.errors import register_exception_handlers
@@ -11,6 +11,20 @@ def _app_with_test_routes() -> FastAPI:
     @app.get("/items")
     def list_items(limit: int = Query(ge=1)) -> dict[str, int]:
         return {"limit": limit}
+
+    @app.get("/protected")
+    def protected() -> None:
+        raise HTTPException(
+            status_code=401, detail="Sign in required.", headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    @app.get("/non-standard")
+    def non_standard() -> None:
+        raise HTTPException(status_code=599)
+
+    @app.get("/non-standard-detail")
+    def non_standard_detail() -> None:
+        raise HTTPException(status_code=599, detail={"unexpected": "shape"})
 
     @app.get("/boom")
     def boom() -> None:
@@ -47,3 +61,33 @@ def test_unhandled_error_hides_internal_details() -> None:
         "error": {"code": "internal_error", "message": "An unexpected error occurred."}
     }
     assert "secret" not in response.text
+
+
+def test_method_not_allowed_keeps_allow_header(client: TestClient) -> None:
+    response = client.post("/api/v1/health")
+
+    assert response.status_code == 405
+    assert response.headers["allow"] == "GET"
+    assert response.json() == {
+        "error": {"code": "method_not_allowed", "message": "Method Not Allowed"}
+    }
+
+
+def test_http_exception_headers_are_preserved() -> None:
+    client = TestClient(_app_with_test_routes())
+
+    response = client.get("/protected")
+
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
+    assert response.json() == {"error": {"code": "unauthorized", "message": "Sign in required."}}
+
+
+def test_non_standard_status_code_is_handled() -> None:
+    client = TestClient(_app_with_test_routes(), raise_server_exceptions=True)
+
+    for path in ("/non-standard", "/non-standard-detail"):
+        response = client.get(path)
+
+        assert response.status_code == 599
+        assert response.json() == {"error": {"code": "http_error", "message": "HTTP error"}}

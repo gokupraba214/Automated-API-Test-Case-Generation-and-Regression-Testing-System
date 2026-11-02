@@ -152,6 +152,7 @@ Record significant decisions in `DECISIONS.md` and summarise them here.
 
 - Backend entry point: `backend/app/main.py` (`create_app()`); routes are mounted under `/api/v1` by `app/api/router.py`; OpenAPI is served at `/api/v1/openapi.json`.
 - Settings (`app/core/config.py`) read the repository-root `.env`, then `backend/.env`, then environment variables. `DATABASE_URL` and `SECRET_ENCRYPTION_KEY` are optional until the database and secret store exist.
-- The frontend proxies `/api/*` to `BACKEND_URL` (server-side, default `http://localhost:8000`). `src/lib/api/health.ts` holds a temporary hand-written type until ADR-015 generation is added.
+- The frontend proxies `/api/*` to `BACKEND_URL` (server-side, default `http://localhost:8000`). `next.config.ts` resolves it from the process env / `frontend/.env*`, then the repository-root `.env` (only `BACKEND_URL` is read from it), then the default; the value is fixed at `next dev` start or `next build` time.
+- The error handlers keep `HTTPException` headers (e.g. `Allow` on 405, `WWW-Authenticate`). Status codes that are not in `HTTPStatus` (such as 599) map to code `http_error` instead of raising. `src/lib/api/health.ts` holds a temporary hand-written type until ADR-015 generation is added.
 - `next.config.ts` sets `agentRules: false` so `next dev` does not generate an `AGENTS.md` file.
 - Starlette emits a deprecation warning about `httpx` in `TestClient`; harmless for now, revisit when the safe HTTP client is built (Phase 6).

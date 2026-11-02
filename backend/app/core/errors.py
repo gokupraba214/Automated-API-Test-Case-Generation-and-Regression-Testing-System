@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Mapping
 from http import HTTPStatus
 from typing import Any
 
@@ -17,22 +18,42 @@ def error_response(
     code: str,
     message: str,
     details: list[dict[str, Any]] | None = None,
+    headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
     body = ErrorResponse(error=ErrorBody(code=code, message=message, details=details))
-    return JSONResponse(status_code=status_code, content=body.model_dump(exclude_none=True))
+    return JSONResponse(
+        status_code=status_code,
+        content=body.model_dump(exclude_none=True),
+        headers=headers,
+    )
+
+
+def _status_phrase(status_code: int) -> str | None:
+    try:
+        return HTTPStatus(status_code).phrase
+    except ValueError:
+        return None
 
 
 def _code_for_status(status_code: int) -> str:
-    try:
-        return HTTPStatus(status_code).phrase.lower().replace(" ", "_").replace("-", "_")
-    except ValueError:
+    phrase = _status_phrase(status_code)
+    if phrase is None:
         return "http_error"
+    return phrase.lower().replace(" ", "_").replace("-", "_")
 
 
 async def http_exception_handler(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, StarletteHTTPException)
-    message = exc.detail if isinstance(exc.detail, str) else HTTPStatus(exc.status_code).phrase
-    return error_response(exc.status_code, _code_for_status(exc.status_code), message)
+    if isinstance(exc.detail, str) and exc.detail:
+        message = exc.detail
+    else:
+        message = _status_phrase(exc.status_code) or "HTTP error"
+    return error_response(
+        exc.status_code,
+        _code_for_status(exc.status_code),
+        message,
+        headers=exc.headers,
+    )
 
 
 async def validation_exception_handler(_: Request, exc: Exception) -> JSONResponse:

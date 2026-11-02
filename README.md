@@ -63,6 +63,10 @@ npm run dev
 
 Open <http://localhost:3000>. The dashboard shows the backend status from
 `GET /api/v1/health`, proxied through Next.js (`/api/*` → `BACKEND_URL`).
+
+`BACKEND_URL` is resolved when Next.js starts, in this order: process environment,
+`frontend/.env*` files, the repository-root `.env`, then the default `http://localhost:8000`.
+`next build` bakes the value into the build, so rebuild after changing it for `npm run start`.
 API docs: <http://localhost:8000/api/v1/docs>.
 
 ### Checks
