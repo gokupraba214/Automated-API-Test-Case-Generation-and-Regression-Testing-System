@@ -15,7 +15,7 @@ only after verification. Decisions referenced as `ADR-NNN` are in
 > **Current phase:** Phase 1 — Project Setup and Tooling\
 > **Current milestone:** Establish the local development environment, tooling, and CI.\
 > **Done:** Task 1 — project foundation (backend and frontend initialised, health endpoint, placeholder dashboard, lint/format configs).\
-> **Next task:** Database setup (SQLAlchemy, Alembic, health check database connectivity), then Docker Compose, pre-commit, and CI.
+> **Next task:** Docker Compose and local-stack verification, then pre-commit, CI, and remaining Phase 1 tooling.
 
 ## Roadmap Overview
 
@@ -72,14 +72,15 @@ flowchart LR
 - [x] Configure Ruff, mypy, and pytest (`testpaths = ["tests"]`, ADR-016).
 - [x] Initialise FastAPI with `/api/v1` router and the standard error format (ADR-017).
 - [x] Add settings from environment variables (Pydantic Settings).
-- [-] Add `GET /api/v1/health` (checks database connectivity). *Endpoint added; database check pending the database task.*
+- [x] Add `GET /api/v1/health` (checks database connectivity with `SELECT 1`; returns 503 when unavailable).
 - [ ] Add structured logging with secret redaction helpers.
 - [x] Add initial backend tests (health endpoint and error format).
 
 ### Database
 
-- [ ] Configure SQLAlchemy 2.x and Alembic.
-- [ ] Add an initial empty migration and a CI migration check.
+- [x] Configure SQLAlchemy 2.x, the Psycopg 3 PostgreSQL driver, and Alembic.
+- [x] Add an initial empty migration and configure Alembic to use application settings and metadata.
+- [ ] Add a CI migration check.
 
 ### Frontend
 
@@ -91,8 +92,8 @@ flowchart LR
 
 ### Local environment
 
-- [ ] Add `docker-compose.yml` with `postgres`, `backend`, and `frontend` services.
-- [ ] Document `host.docker.internal` and the localhost/private network settings.
+- [x] Add root `compose.yaml` with PostgreSQL 16, persistent storage, local port mapping, and a readiness health check. Backend and frontend remain locally run processes.
+- [x] Document prerequisites, environment setup, PostgreSQL lifecycle, migrations, and the localhost/private network settings.
 - [ ] Verify frontend, backend, and database run together.
 
 > [!IMPORTANT]

@@ -90,15 +90,16 @@ Full rationale in [DECISIONS.md](DECISIONS.md).
 - [x] PRD, architecture, rules, tasks revised
 - [x] `DATABASE.md` and `DECISIONS.md` created
 - [x] Backend initialised (`uv`, Python 3.12, FastAPI, `/api/v1`, error format, settings, health endpoint, Ruff/mypy/pytest)
+- [x] Database foundation added (SQLAlchemy 2.x, Psycopg 3, session/engine management, Alembic, empty initial migration, DB-backed health check)
+- [x] PostgreSQL 16 Compose service added with persistent named volume, health check, and documented local setup
 - [x] Frontend initialised (Next.js 16 App Router, TypeScript strict, Tailwind, ESLint/Prettier, `/api` rewrite, placeholder dashboard)
 - [x] `.gitignore`, `.env.example`, `.editorconfig`
 
 </td>
 <td>
 
-- [ ] Database (SQLAlchemy, Alembic) and health check DB connectivity
 - [ ] Pre-commit, CI, and Dependabot
-- [ ] Docker Compose
+- [ ] Verify local backend and frontend with the Compose PostgreSQL service
 - [ ] Vitest, structured logging, generated API types (ADR-015)
 
 </td>
@@ -143,15 +144,17 @@ Record significant decisions in `DECISIONS.md` and summarise them here.
 ## 9. Next Session Starting Point
 
 1. Read `TASK.md` Phase 1 (remaining unchecked items).
-2. Add SQLAlchemy 2.x and Alembic; make `GET /api/v1/health` check database connectivity.
-3. Add Docker Compose (`postgres`, `backend`, `frontend`).
-4. Add pre-commit, GitHub Actions CI, and Dependabot.
-5. Add Vitest, structured logging with redaction, and `openapi-typescript` generation.
+2. Verify the locally run backend and frontend against the PostgreSQL Compose service.
+3. Add pre-commit, GitHub Actions CI (including a migration check), and Dependabot.
+4. Add Vitest, structured logging with redaction, and `openapi-typescript` generation.
 
 **Implementation notes**
 
 - Backend entry point: `backend/app/main.py` (`create_app()`); routes are mounted under `/api/v1` by `app/api/router.py`; OpenAPI is served at `/api/v1/openapi.json`.
-- Settings (`app/core/config.py`) read the repository-root `.env`, then `backend/.env`, then environment variables. `DATABASE_URL` and `SECRET_ENCRYPTION_KEY` are optional until the database and secret store exist.
+- Settings (`app/core/config.py`) read the repository-root `.env`, then `backend/.env`, then environment variables. `DATABASE_URL` remains optional at startup; database access and migrations require it. The SQLAlchemy engine uses Psycopg 3, adapting `postgresql://` URLs to `postgresql+psycopg://`.
+- Database access is in `app/db/session.py`; sessions close after each request. Alembic configuration and the initial empty migration are in `backend/alembic.ini` and `backend/migrations/`; the metadata contains no business tables yet.
+- Root `compose.yaml` runs PostgreSQL 16 only. The backend and frontend currently run locally; `.env.example` contains matching `POSTGRES_*` settings and a Psycopg 3 `DATABASE_URL`. Preserve an existing `.env` and merge those settings manually.
+- `GET /api/v1/health` runs `SELECT 1`; missing configuration and database errors return the standard 503 error shape without exposing connection details. Backend tests override the database with SQLite and do not require PostgreSQL.
 - The frontend proxies `/api/*` to `BACKEND_URL` (server-side, default `http://localhost:8000`). `next.config.ts` resolves it from the process env / `frontend/.env*`, then the repository-root `.env` (only `BACKEND_URL` is read from it), then the default; the value is fixed at `next dev` start or `next build` time.
 - The error handlers keep `HTTPException` headers (e.g. `Allow` on 405, `WWW-Authenticate`). Status codes that are not in `HTTPStatus` (such as 599) map to code `http_error` instead of raising. `src/lib/api/health.ts` holds a temporary hand-written type until ADR-015 generation is added.
 - `next.config.ts` sets `agentRules: false` so `next dev` does not generate an `AGENTS.md` file.

@@ -31,11 +31,73 @@ flowchart LR
 
 ## Local Development
 
-**Prerequisites:** [uv](https://docs.astral.sh/uv/) (installs Python 3.12 automatically) and Node.js 22 with npm.
+**Prerequisites:** Docker Desktop with Docker Compose, [uv](https://docs.astral.sh/uv/) (installs Python 3.12 automatically), and Node.js 22 with npm.
 
 ```bash
-cp .env.example .env            # adjust values; never commit .env
+cp .env.example .env            # only if .env does not already exist
 ```
+
+In Windows PowerShell, avoid overwriting an existing `.env`:
+
+```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+} else {
+    Write-Host "Existing .env preserved. Add or update the PostgreSQL settings from .env.example manually."
+}
+```
+
+`.env.example` contains local-development PostgreSQL settings and a matching
+`DATABASE_URL`. If you change the database name, user, or password, update both
+the `POSTGRES_*` values and `DATABASE_URL` to match. Do not commit `.env`.
+The sample URL uses `127.0.0.1` to match Compose's IPv4 loopback-only port binding.
+
+### PostgreSQL (Docker Compose)
+
+Compose starts PostgreSQL 16 only; run the backend and frontend locally using
+the commands below. The database is published on `127.0.0.1:5432` by default
+and persists in a named Docker volume.
+
+From the repository root:
+
+```powershell
+docker compose config
+docker compose up -d postgres
+docker compose ps
+docker compose exec postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Apply the current Alembic migrations:
+
+```powershell
+Set-Location backend
+uv sync
+uv run alembic upgrade head
+Set-Location ..
+```
+
+Start the backend and frontend in separate terminals as described below. Once
+the backend is running, verify its database-backed health check with:
+
+```powershell
+Invoke-RestMethod http://localhost:8000/api/v1/health
+```
+
+Stop PostgreSQL but keep its container and data:
+
+```powershell
+docker compose stop postgres
+```
+
+Stop and remove the container while preserving the database volume:
+
+```powershell
+docker compose down
+```
+
+**Warning:** to intentionally delete the database volume and all persisted
+PostgreSQL data, run `docker compose down -v`. This permanently removes the
+local database contents.
 
 <table>
 <tr><th>Backend (FastAPI, port 8000)</th><th>Frontend (Next.js, port 3000)</th></tr>
