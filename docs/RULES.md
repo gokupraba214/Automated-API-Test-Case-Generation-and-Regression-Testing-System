@@ -80,16 +80,16 @@
 
 ## 3. Naming Conventions
 
-| Item | Convention | Example |
-|------|------------|---------|
-| Python files | `snake_case` | `execution_service.py` |
-| Python functions | `snake_case` | `create_project()` |
-| Python classes | `PascalCase` | `RunService` |
-| TypeScript variables | `camelCase` | `projectId` |
-| React components | `PascalCase` | `ProjectCard.tsx` |
-| Database tables/columns | `snake_case` | `test_results` |
-| Environment variables | `UPPER_SNAKE_CASE` | `DATABASE_URL` |
-| Constants | `UPPER_SNAKE_CASE` | `DEFAULT_TIMEOUT` |
+| Item                    | Convention         | Example                |
+| ----------------------- | ------------------ | ---------------------- |
+| Python files            | `snake_case`       | `execution_service.py` |
+| Python functions        | `snake_case`       | `create_project()`     |
+| Python classes          | `PascalCase`       | `RunService`           |
+| TypeScript variables    | `camelCase`        | `projectId`            |
+| React components        | `PascalCase`       | `ProjectCard.tsx`      |
+| Database tables/columns | `snake_case`       | `test_results`         |
+| Environment variables   | `UPPER_SNAKE_CASE` | `DATABASE_URL`         |
+| Constants               | `UPPER_SNAKE_CASE` | `DEFAULT_TIMEOUT`      |
 
 Use names that communicate intent. Avoid unexplained abbreviations.
 
@@ -116,18 +116,18 @@ Use names that communicate intent. Avoid unexplained abbreviations.
 > These rules protect both users and third-party systems. They are mandatory for
 > the execution engine.
 
-| Area | Rule |
-|------|------|
-| Authorisation | Only test systems the user is authorised to test. Require `target_authorized_at` before the first run. |
-| Timeouts | Default 10 s request / 5 s connect timeout; per-project maximum 60 s (ADR-013). |
-| Limits | 1 MB response read limit, 64 KB stored body, 500 tests per run by default. |
-| Destinations | Block loopback and private ranges unless `ALLOW_LOCALHOST_TARGETS` / `ALLOW_PRIVATE_NETWORK_TARGETS` are enabled by the operator. Always block link-local, metadata, unspecified, and multicast addresses. Honour `TARGET_HOST_ALLOWLIST` when set. |
-| DNS / redirects | Validate every resolved IP and pin the connection to it. Follow at most 5 redirects manually and re-validate each. |
-| Uploaded content | Never execute content from a specification. Resolve local `$ref`s only; never fetch remote references. Use safe YAML loading and size limits (ADR-008). |
-| State-changing methods | Skip `POST`/`PUT`/`PATCH`/`DELETE` unless the project allows them; require explicit confirmation to start such runs; create generated `DELETE` cases disabled (ADR-007). |
-| Secrets | Encrypt target credentials at rest. Redact `Authorization`, cookies, tokens, and configured secret headers in snapshots, logs, and errors. |
-| Logging | Avoid logging full sensitive request or response bodies. |
-| Cancellation | Every run must be cancellable; the worker checks for cancellation before each test case (ADR-004). |
+| Area                   | Rule                                                                                                                                                                                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authorisation          | Only test systems the user is authorised to test. Require `target_authorized_at` before the first run.                                                                                                                                              |
+| Timeouts               | Default 10 s request / 5 s connect timeout; per-project maximum 60 s (ADR-013).                                                                                                                                                                     |
+| Limits                 | 1 MB response read limit, 64 KB stored body, 500 tests per run by default.                                                                                                                                                                          |
+| Destinations           | Block loopback and private ranges unless `ALLOW_LOCALHOST_TARGETS` / `ALLOW_PRIVATE_NETWORK_TARGETS` are enabled by the operator. Always block link-local, metadata, unspecified, and multicast addresses. Honour `TARGET_HOST_ALLOWLIST` when set. |
+| DNS / redirects        | Validate every resolved IP and pin the connection to it. Follow at most 5 redirects manually and re-validate each.                                                                                                                                  |
+| Uploaded content       | Never execute content from a specification. Resolve local `$ref`s only; never fetch remote references. Use safe YAML loading and size limits (ADR-008).                                                                                             |
+| State-changing methods | Skip `POST`/`PUT`/`PATCH`/`DELETE` unless the project allows them; require explicit confirmation to start such runs; create generated `DELETE` cases disabled (ADR-007).                                                                            |
+| Secrets                | Encrypt target credentials at rest. Redact `Authorization`, cookies, tokens, and configured secret headers in snapshots, logs, and errors.                                                                                                          |
+| Logging                | Avoid logging full sensitive request or response bodies.                                                                                                                                                                                            |
+| Cancellation           | Every run must be cancellable; the worker checks for cancellation before each test case (ADR-004).                                                                                                                                                  |
 
 ## 6. Error Handling and Logging
 
@@ -141,23 +141,23 @@ Use names that communicate intent. Avoid unexplained abbreviations.
 
 Use descriptive commit messages. Suggested format:
 
-| Prefix | Example |
-|--------|---------|
-| `feat:` | `feat: add OpenAPI specification upload` |
-| `fix:` | `fix: handle invalid YAML specification` |
+| Prefix      | Example                                     |
+| ----------- | ------------------------------------------- |
+| `feat:`     | `feat: add OpenAPI specification upload`    |
+| `fix:`      | `fix: handle invalid YAML specification`    |
 | `refactor:` | `refactor: separate test execution service` |
-| `docs:` | `docs: update architecture decisions` |
-| `test:` | `test: add boundary-value generator tests` |
-| `chore:` | `chore: configure development environment` |
+| `docs:`     | `docs: update architecture decisions`       |
+| `test:`     | `test: add boundary-value generator tests`  |
+| `chore:`    | `chore: configure development environment`  |
 
 Recommended branch naming:
 
-| Branch | Purpose |
-|--------|---------|
-| `main` | Stable branch |
-| `develop` | Integration branch, if needed |
-| `feature/<short-description>` | New features |
-| `fix/<short-description>` | Bug fixes |
+| Branch                                                  | Purpose                       |
+| ------------------------------------------------------- | ----------------------------- |
+| `main`                                                  | Stable branch                 |
+| `develop`                                               | Integration branch, if needed |
+| `feature/<short-description>`                           | New features                  |
+| `fix/<short-description>`                               | Bug fixes                     |
 | `docs/<short-description>`, `chore/<short-description>` | Documentation and maintenance |
 
 AI assistant branches (for example `devin/<id>-<description>`) are acceptable.
@@ -170,13 +170,13 @@ AI assistant branches (for example `devin/<id>-<description>`) are acceptable.
 
 See ADR-014 for details.
 
-| Area | Backend | Frontend |
-|------|---------|----------|
-| Packages | `uv` (`pyproject.toml`, `uv.lock`) | npm (`package-lock.json`) |
-| Lint | `ruff check` | `eslint` |
-| Format | `ruff format` | `prettier` |
-| Types | `mypy` | `tsc --noEmit` |
-| Tests | `pytest` | `vitest` (Playwright for E2E in Phase 9) |
+| Area     | Backend                            | Frontend                                 |
+| -------- | ---------------------------------- | ---------------------------------------- |
+| Packages | `uv` (`pyproject.toml`, `uv.lock`) | npm (`package-lock.json`)                |
+| Lint     | `ruff check`                       | `eslint`                                 |
+| Format   | `ruff format`                      | `prettier`                               |
+| Types    | `mypy`                             | `tsc --noEmit`                           |
+| Tests    | `pytest`                           | `vitest` (Playwright for E2E in Phase 9) |
 
 - Install the **pre-commit** hooks (`pre-commit install`) before the first commit. Hooks run formatters, linters, file checks, and gitleaks secret scanning.
 - **CI** (GitHub Actions) must pass on every pull request: lint, format check, type check, tests, Alembic migration check, `next build`, and generated API types up to date.

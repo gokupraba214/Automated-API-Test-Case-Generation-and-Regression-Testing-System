@@ -15,7 +15,8 @@ only after verification. Decisions referenced as `ADR-NNN` are in
 > **Current phase:** Phase 1 — Project Setup and Tooling\
 > **Current milestone:** Establish the local development environment, tooling, and CI.\
 > **Done:** Task 1 — project foundation (backend and frontend initialised, health endpoint, placeholder dashboard, lint/format configs).\
-> **Next task:** Docker Compose and local-stack verification, then pre-commit, CI, and remaining Phase 1 tooling.
+> **Done:** PostgreSQL Compose service, local backend/frontend/database verification, and pre-commit configuration.\
+> **Next task:** GitHub Actions CI and Dependabot.
 
 ## Roadmap Overview
 
@@ -32,18 +33,18 @@ flowchart LR
     P8 --> P9[9. Quality & Release]
 ```
 
-| Phase | Name | Status | Acceptance criteria |
-|-------|------|--------|---------------------|
-| 0 | [Planning and Documentation](#phase-0--planning-and-documentation) | Done | Requirements, architecture, database design, and decisions documented. |
-| 1 | [Project Setup and Tooling](#phase-1--project-setup-and-tooling) | In progress | Stack runs via Docker Compose; frontend reaches backend health endpoint; backend connects to PostgreSQL; pre-commit and CI pass. |
-| 2 | [Authentication and Authorization](#phase-2--authentication-and-authorization) | Not started | Users can register and sign in; unauthorised users cannot access protected resources. |
-| 3 | [Projects and Target Configuration](#phase-3--projects-and-target-configuration) | Not started | Users manage their own projects, confirm target authorisation, and configure safety settings and target credentials. |
-| 4 | [OpenAPI Specification Management](#phase-4--openapi-specification-management) | Not started | Users upload specs, see operations and version changes; affected tests are flagged stale. |
-| 5 | [Automated Test Case Generation](#phase-5--automated-test-case-generation) | Not started | Explainable draft tests are generated idempotently and can be reviewed and managed. |
-| 6 | [API Test Execution Engine](#phase-6--api-test-execution-engine) | Not started | Runs execute safely in the background with progress, cancellation, target auth, and snapshots. |
-| 7 | [Regression Testing](#phase-7--regression-testing) | Not started | Users compare two runs and see classified changes. |
-| 8 | [Dashboard and Reporting](#phase-8--dashboard-and-reporting) | Not started | Users understand project test health and navigate to details. |
-| 9 | [Quality, Deployment, and Release](#phase-9--quality-deployment-and-release) | Not started | Core workflow is tested end-to-end, documented, and deployable with Docker Compose. |
+| Phase | Name                                                                             | Status      | Acceptance criteria                                                                                                              |
+| ----- | -------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | [Planning and Documentation](#phase-0--planning-and-documentation)               | Done        | Requirements, architecture, database design, and decisions documented.                                                           |
+| 1     | [Project Setup and Tooling](#phase-1--project-setup-and-tooling)                 | In progress | Stack runs via Docker Compose; frontend reaches backend health endpoint; backend connects to PostgreSQL; pre-commit and CI pass. |
+| 2     | [Authentication and Authorization](#phase-2--authentication-and-authorization)   | Not started | Users can register and sign in; unauthorised users cannot access protected resources.                                            |
+| 3     | [Projects and Target Configuration](#phase-3--projects-and-target-configuration) | Not started | Users manage their own projects, confirm target authorisation, and configure safety settings and target credentials.             |
+| 4     | [OpenAPI Specification Management](#phase-4--openapi-specification-management)   | Not started | Users upload specs, see operations and version changes; affected tests are flagged stale.                                        |
+| 5     | [Automated Test Case Generation](#phase-5--automated-test-case-generation)       | Not started | Explainable draft tests are generated idempotently and can be reviewed and managed.                                              |
+| 6     | [API Test Execution Engine](#phase-6--api-test-execution-engine)                 | Not started | Runs execute safely in the background with progress, cancellation, target auth, and snapshots.                                   |
+| 7     | [Regression Testing](#phase-7--regression-testing)                               | Not started | Users compare two runs and see classified changes.                                                                               |
+| 8     | [Dashboard and Reporting](#phase-8--dashboard-and-reporting)                     | Not started | Users understand project test health and navigate to details.                                                                    |
+| 9     | [Quality, Deployment, and Release](#phase-9--quality-deployment-and-release)     | Not started | Core workflow is tested end-to-end, documented, and deployable with Docker Compose.                                              |
 
 ---
 
@@ -61,7 +62,7 @@ flowchart LR
 ### Repository
 
 - [x] Add `.gitignore`, `.env.example` (all variables from ARCHITECTURE §11), and `.editorconfig`.
-- [ ] Add `.pre-commit-config.yaml` (Ruff, Prettier, ESLint, file checks, gitleaks).
+- [x] Add `.pre-commit-config.yaml` (Ruff, Prettier, ESLint, file checks, gitleaks). _Formatted the 18 initial Prettier failures and established LF rules for targeted files; `pre-commit run prettier --all-files` and `pre-commit run --all-files` pass._
 - [ ] Add GitHub Actions CI workflow with backend and frontend jobs (ADR-014).
 - [ ] Add Dependabot configuration.
 - [x] Update root README with setup instructions (local, without Docker; Docker steps follow with Compose).
@@ -85,7 +86,7 @@ flowchart LR
 ### Frontend
 
 - [x] Initialise Next.js (App Router) with TypeScript strict mode and Node.js 22.
-- [-] Configure Tailwind CSS, ESLint, Prettier, and Vitest. *Tailwind, ESLint, and Prettier done; Vitest pending.*
+- [-] Configure Tailwind CSS, ESLint, Prettier, and Vitest. _Tailwind, ESLint, and Prettier done; Vitest pending._
 - [x] Configure `/api/*` rewrite to the backend (ADR-003).
 - [ ] Set up OpenAPI type generation with `openapi-typescript` and a freshness check (ADR-015).
 - [x] Create the application shell and placeholder dashboard showing backend health.
@@ -94,7 +95,7 @@ flowchart LR
 
 - [x] Add root `compose.yaml` with PostgreSQL 16, persistent storage, local port mapping, and a readiness health check. Backend and frontend remain locally run processes.
 - [x] Document prerequisites, environment setup, PostgreSQL lifecycle, migrations, and the localhost/private network settings.
-- [ ] Verify frontend, backend, and database run together.
+- [x] Verify frontend, backend, and database run together.
 
 > [!IMPORTANT]
 > **Acceptance criteria:** `docker compose up` starts the stack, the frontend

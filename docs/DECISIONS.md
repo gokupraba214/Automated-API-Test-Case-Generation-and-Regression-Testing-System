@@ -11,25 +11,25 @@ has a stable ID (`ADR-NNN`) so other documents can reference it.
 
 ## Index
 
-| ID | Decision | Status |
-|----|----------|--------|
-| [ADR-001](#adr-001-self-hosted-local-first-deployment) | Self-hosted, local-first deployment | Accepted |
-| [ADR-002](#adr-002-technology-stack-and-versions) | Technology stack and versions | Accepted |
-| [ADR-003](#adr-003-same-origin-cookie-sessions-for-application-auth) | Same-origin cookie sessions for application auth | Accepted |
+| ID                                                                           | Decision                                                  | Status   |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------- | -------- |
+| [ADR-001](#adr-001-self-hosted-local-first-deployment)                       | Self-hosted, local-first deployment                       | Accepted |
+| [ADR-002](#adr-002-technology-stack-and-versions)                            | Technology stack and versions                             | Accepted |
+| [ADR-003](#adr-003-same-origin-cookie-sessions-for-application-auth)         | Same-origin cookie sessions for application auth          | Accepted |
 | [ADR-004](#adr-004-database-backed-background-execution-without-celeryredis) | Database-backed background execution without Celery/Redis | Accepted |
-| [ADR-005](#adr-005-basic-target-api-authentication) | Basic target API authentication | Accepted |
-| [ADR-006](#adr-006-outbound-network-policy-and-ssrf-protection) | Outbound network policy and SSRF protection | Accepted |
-| [ADR-007](#adr-007-state-changing-request-safeguards) | State-changing request safeguards | Accepted |
-| [ADR-008](#adr-008-openapi-support-and-parsing-limits) | OpenAPI support and parsing limits | Accepted |
-| [ADR-009](#adr-009-specification-versioning-and-stale-test-handling) | Specification versioning and stale test handling | Accepted |
-| [ADR-010](#adr-010-stable-test-identity-and-result-snapshots) | Stable test identity and result snapshots | Accepted |
-| [ADR-011](#adr-011-assertion-model-and-expected-outcomes) | Assertion model and expected outcomes | Accepted |
-| [ADR-012](#adr-012-run-and-result-status-vocabulary) | Run and result status vocabulary | Accepted |
-| [ADR-013](#adr-013-response-storage-limits-and-retention) | Response storage limits and retention | Accepted |
-| [ADR-014](#adr-014-development-tooling-and-ci) | Development tooling and CI | Accepted |
-| [ADR-015](#adr-015-generated-typed-api-client) | Generated typed API client | Accepted |
-| [ADR-016](#adr-016-pytest-collection-and-test-prefixed-domain-names) | Pytest collection and `Test`-prefixed domain names | Accepted |
-| [ADR-017](#adr-017-api-versioning-and-error-format) | API versioning and error format | Accepted |
+| [ADR-005](#adr-005-basic-target-api-authentication)                          | Basic target API authentication                           | Accepted |
+| [ADR-006](#adr-006-outbound-network-policy-and-ssrf-protection)              | Outbound network policy and SSRF protection               | Accepted |
+| [ADR-007](#adr-007-state-changing-request-safeguards)                        | State-changing request safeguards                         | Accepted |
+| [ADR-008](#adr-008-openapi-support-and-parsing-limits)                       | OpenAPI support and parsing limits                        | Accepted |
+| [ADR-009](#adr-009-specification-versioning-and-stale-test-handling)         | Specification versioning and stale test handling          | Accepted |
+| [ADR-010](#adr-010-stable-test-identity-and-result-snapshots)                | Stable test identity and result snapshots                 | Accepted |
+| [ADR-011](#adr-011-assertion-model-and-expected-outcomes)                    | Assertion model and expected outcomes                     | Accepted |
+| [ADR-012](#adr-012-run-and-result-status-vocabulary)                         | Run and result status vocabulary                          | Accepted |
+| [ADR-013](#adr-013-response-storage-limits-and-retention)                    | Response storage limits and retention                     | Accepted |
+| [ADR-014](#adr-014-development-tooling-and-ci)                               | Development tooling and CI                                | Accepted |
+| [ADR-015](#adr-015-generated-typed-api-client)                               | Generated typed API client                                | Accepted |
+| [ADR-016](#adr-016-pytest-collection-and-test-prefixed-domain-names)         | Pytest collection and `Test`-prefixed domain names        | Accepted |
+| [ADR-017](#adr-017-api-versioning-and-error-format)                          | API versioning and error format                           | Accepted |
 
 ---
 
@@ -43,6 +43,7 @@ need strict outbound isolation, abuse prevention, and tenancy controls that are
 out of proportion for the first release.
 
 **Decision.**
+
 - The initial release is **self-hosted**: a user runs the platform on their own
   machine or server with Docker Compose (PostgreSQL, backend, frontend).
 - The instance **operator** controls outbound network policy through environment
@@ -60,19 +61,19 @@ others on a network.
 
 **Status:** Accepted (exact patch versions pinned during Phase 1)
 
-| Area | Choice |
-|------|--------|
-| Backend runtime | Python 3.12 |
-| Backend framework | FastAPI, Pydantic v2 |
-| Database access | SQLAlchemy 2.x, Alembic |
-| Database | PostgreSQL 16 |
-| Outbound HTTP | HTTPX |
-| Python packaging | `uv` with `pyproject.toml` and a committed `uv.lock` |
-| Frontend runtime | Node.js 22 LTS |
-| Frontend framework | Next.js (App Router) + TypeScript (strict) |
-| Styling | Tailwind CSS |
-| Frontend packaging | npm with a committed `package-lock.json` |
-| Local services | Docker Compose |
+| Area               | Choice                                               |
+| ------------------ | ---------------------------------------------------- |
+| Backend runtime    | Python 3.12                                          |
+| Backend framework  | FastAPI, Pydantic v2                                 |
+| Database access    | SQLAlchemy 2.x, Alembic                              |
+| Database           | PostgreSQL 16                                        |
+| Outbound HTTP      | HTTPX                                                |
+| Python packaging   | `uv` with `pyproject.toml` and a committed `uv.lock` |
+| Frontend runtime   | Node.js 22 LTS                                       |
+| Frontend framework | Next.js (App Router) + TypeScript (strict)           |
+| Styling            | Tailwind CSS                                         |
+| Frontend packaging | npm with a committed `package-lock.json`             |
+| Local services     | Docker Compose                                       |
 
 **Rationale.** These are mature, well-maintained choices. `uv` gives fast,
 reproducible Python installs with a lockfile. npm avoids an extra tool.
@@ -82,6 +83,7 @@ reproducible Python installs with a lockfile. npm avoids an extra tool.
 **Status:** Accepted
 
 **Decision.**
+
 - The Next.js app proxies `/api/*` to the FastAPI backend using rewrites, so the
   browser only talks to a single origin. No CORS configuration is needed.
 - Sessions are opaque random tokens stored in an `HttpOnly`, `SameSite=Lax`
@@ -104,6 +106,7 @@ Same-origin avoids CORS/CSRF complexity. JWTs add no benefit for a single backen
 to cancel. FastAPI `BackgroundTasks` are tied to a request and have no recovery.
 
 **Decision.**
+
 - Starting a run inserts a `test_runs` row with status `queued` and returns
   immediately (`202 Accepted`).
 - A **run worker** loop starts with the backend (FastAPI lifespan). It claims
@@ -130,6 +133,7 @@ polling later if needed.
 **Status:** Accepted
 
 **Decision.**
+
 - Each project has one set of target credentials: an optional **Bearer token**
   and zero or more **custom headers** (for example `X-API-Key`).
 - Credential values are encrypted at rest with Fernet (`cryptography`) using
@@ -151,17 +155,18 @@ test, which makes generation and regression results meaningless.
 **Decision.** All requests to target APIs go through one **safe HTTP client**
 that enforces the operator's network policy:
 
-| Setting | Default | Effect |
-|---------|---------|--------|
-| `ALLOW_LOCALHOST_TARGETS` | `false` | Allow loopback addresses (`127.0.0.0/8`, `::1`). |
+| Setting                         | Default | Effect                                                                |
+| ------------------------------- | ------- | --------------------------------------------------------------------- |
+| `ALLOW_LOCALHOST_TARGETS`       | `false` | Allow loopback addresses (`127.0.0.0/8`, `::1`).                      |
 | `ALLOW_PRIVATE_NETWORK_TARGETS` | `false` | Allow private ranges (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`). |
-| `TARGET_HOST_ALLOWLIST` | empty | If set, only these hostnames (exact or `*.suffix`) are allowed. |
+| `TARGET_HOST_ALLOWLIST`         | empty   | If set, only these hostnames (exact or `*.suffix`) are allowed.       |
 
 Always blocked regardless of settings: link-local (`169.254.0.0/16`,
 `fe80::/10`) including cloud metadata endpoints, `0.0.0.0`/`::`, multicast,
 broadcast, and non-`http(s)` schemes.
 
 Enforcement:
+
 1. Validate the project base URL when saved and again at execution time.
 2. Resolve DNS, validate **every** resolved IP, then connect to a validated IP
    while keeping the original `Host` header and TLS server name (prevents DNS
@@ -184,6 +189,7 @@ resolves to a private address and therefore needs
 **Status:** Accepted
 
 **Decision.**
+
 - `GET`, `HEAD`, and `OPTIONS` are **safe** methods. `POST`, `PUT`, `PATCH`,
   and `DELETE` are **state-changing**.
 - Each project has `allow_state_changing_requests` (default `false`). While it
@@ -202,6 +208,7 @@ protect users without blocking legitimate use.
 **Status:** Accepted
 
 **Decision.**
+
 - Supported: OpenAPI **3.0.x** and **3.1.x**, single-file JSON or YAML.
 - Swagger 2.0 is rejected with a message suggesting conversion to 3.x.
 - `$ref` resolution is **local only** (`#/…`). External file and remote URL
@@ -220,6 +227,7 @@ protect users without blocking legitimate use.
 **Status:** Accepted
 
 **Decision.**
+
 - Every successful upload creates a new `api_specifications` row with a
   per-project `version_number`. Uploading a document identical to an existing
   version (same SHA-256) is rejected as a duplicate.
@@ -231,12 +239,12 @@ protect users without blocking legitimate use.
   `operation_fingerprint` they were generated or last reviewed against.
 - On import, operations are compared with the previous active version:
 
-| Change | Effect on linked test cases |
-|--------|-----------------------------|
-| Unchanged | No change. |
+| Change                        | Effect on linked test cases                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| Unchanged                     | No change.                                                                     |
 | Changed (fingerprint differs) | Marked stale (`operation_changed`). Still runnable; flagged in UI and results. |
-| Removed | Marked stale (`operation_removed`). Excluded from runs (`skipped`). |
-| Added | No tests until the user generates them. |
+| Removed                       | Marked stale (`operation_removed`). Excluded from runs (`skipped`).            |
+| Added                         | No tests until the user generates them.                                        |
 
 - Stale flags clear when the user **marks the case reviewed** (updates its
   fingerprint), **edits** it, or **regenerates** it.
@@ -251,6 +259,7 @@ protect users without blocking legitimate use.
 **Status:** Accepted
 
 **Decision.**
+
 - **Identity:** a test case's UUID is its stable identity across runs. Test
   cases are soft-deleted (`deleted_at`) so history remains intact.
 - **Revision:** `revision` increments whenever the request definition,
@@ -262,18 +271,19 @@ protect users without blocking legitimate use.
   the assertions, and the per-assertion outcomes.
 - **Comparison:** two runs of the same project are matched by `test_case_id`:
 
-| Category | Rule |
-|----------|------|
-| Regression | `passed` → `failed` or `error` |
-| Fixed | `failed`/`error` → `passed` |
-| Still failing | `failed`/`error` in both |
-| Unchanged | `passed` in both |
-| Added | Only in the newer run |
-| Removed | Only in the older run |
-| Skipped | `skipped` in either run (shown separately, not a regression) |
+| Category      | Rule                                                         |
+| ------------- | ------------------------------------------------------------ |
+| Regression    | `passed` → `failed` or `error`                               |
+| Fixed         | `failed`/`error` → `passed`                                  |
+| Still failing | `failed`/`error` in both                                     |
+| Unchanged     | `passed` in both                                             |
+| Added         | Only in the newer run                                        |
+| Removed       | Only in the older run                                        |
+| Skipped       | `skipped` in either run (shown separately, not a regression) |
 
-  If the revision differs between runs, the row is flagged **definition changed**
-  so users can tell API changes from test edits.
+If the revision differs between runs, the row is flagged **definition changed**
+so users can tell API changes from test edits.
+
 - Status code changes and assertion changes are always shown. Response body
   differences are informational and never count as regressions by themselves.
 
@@ -284,15 +294,16 @@ protect users without blocking legitimate use.
 **Decision.** Assertions are stored as a JSON array on the test case, each with
 a stable `id`. v1 assertion types:
 
-| Type | Example |
-|------|---------|
-| `status_code` | Exact (`201`), list (`[200, 204]`), or class (`2XX`, `4XX`) |
-| `header` | Header exists, or equals a value |
-| `json_field` | JSON Pointer exists, or equals a value |
-| `response_schema` | Body matches the documented schema for the returned status |
-| `max_duration_ms` | Response time under a limit |
+| Type              | Example                                                     |
+| ----------------- | ----------------------------------------------------------- |
+| `status_code`     | Exact (`201`), list (`[200, 204]`), or class (`2XX`, `4XX`) |
+| `header`          | Header exists, or equals a value                            |
+| `json_field`      | JSON Pointer exists, or equals a value                      |
+| `response_schema` | Body matches the documented schema for the returned status  |
+| `max_duration_ms` | Response time under a limit                                 |
 
 Expected status for generated cases:
+
 - Positive cases expect any documented `2XX` code.
 - Negative cases expect the documented `400`/`422` code when exactly one is
   documented, otherwise the `4XX` class.
@@ -307,20 +318,20 @@ chaining is out of scope.
 
 **Status:** Accepted
 
-| Run status | Meaning |
-|------------|---------|
-| `queued` | Waiting for the worker |
-| `running` | Executing |
-| `completed` | All cases finished (individual cases may have failed) |
-| `cancelled` | Stopped by the user |
-| `failed` | The run itself could not complete (for example `interrupted`) |
+| Run status  | Meaning                                                       |
+| ----------- | ------------------------------------------------------------- |
+| `queued`    | Waiting for the worker                                        |
+| `running`   | Executing                                                     |
+| `completed` | All cases finished (individual cases may have failed)         |
+| `cancelled` | Stopped by the user                                           |
+| `failed`    | The run itself could not complete (for example `interrupted`) |
 
-| Result outcome | Meaning |
-|----------------|---------|
-| `passed` | All assertions passed |
-| `failed` | One or more assertions failed |
-| `error` | Request could not complete (timeout, network, blocked destination, response too large) |
-| `skipped` | Not executed (cancelled, stale/removed, state-changing not allowed) |
+| Result outcome | Meaning                                                                                |
+| -------------- | -------------------------------------------------------------------------------------- |
+| `passed`       | All assertions passed                                                                  |
+| `failed`       | One or more assertions failed                                                          |
+| `error`        | Request could not complete (timeout, network, blocked destination, response too large) |
+| `skipped`      | Not executed (cancelled, stale/removed, state-changing not allowed)                    |
 
 In the UI, **Pending** means a case in an active run without a result yet.
 Error results also carry an `error_category`.
@@ -329,14 +340,14 @@ Error results also carry an `error_category`.
 
 **Status:** Accepted
 
-| Setting | Default |
-|---------|---------|
-| `REQUEST_TIMEOUT_SECONDS` (default / max per project) | 10 / 60 |
-| `CONNECT_TIMEOUT_SECONDS` | 5 |
-| `MAX_RESPONSE_BYTES` (read limit; larger → `error`) | 1 MB |
-| `MAX_STORED_RESPONSE_BYTES` (stored body; larger → truncated) | 64 KB |
-| `MAX_TESTS_PER_RUN` | 500 |
-| `MAX_REDIRECTS` | 5 |
+| Setting                                                       | Default |
+| ------------------------------------------------------------- | ------- |
+| `REQUEST_TIMEOUT_SECONDS` (default / max per project)         | 10 / 60 |
+| `CONNECT_TIMEOUT_SECONDS`                                     | 5       |
+| `MAX_RESPONSE_BYTES` (read limit; larger → `error`)           | 1 MB    |
+| `MAX_STORED_RESPONSE_BYTES` (stored body; larger → truncated) | 64 KB   |
+| `MAX_TESTS_PER_RUN`                                           | 500     |
+| `MAX_REDIRECTS`                                               | 5       |
 
 Runs are kept until the user deletes them. Deleting a project deletes all its
 data. Automatic retention policies are deferred.
@@ -345,13 +356,13 @@ data. Automatic retention policies are deferred.
 
 **Status:** Accepted
 
-| Area | Backend | Frontend |
-|------|---------|----------|
-| Lint | Ruff | ESLint (Next.js config) |
-| Format | Ruff formatter | Prettier |
-| Types | mypy | `tsc --noEmit` (strict) |
-| Tests | pytest, pytest-asyncio | Vitest + React Testing Library |
-| E2E (Phase 9) | — | Playwright (main workflow) |
+| Area          | Backend                | Frontend                       |
+| ------------- | ---------------------- | ------------------------------ |
+| Lint          | Ruff                   | ESLint (Next.js config)        |
+| Format        | Ruff formatter         | Prettier                       |
+| Types         | mypy                   | `tsc --noEmit` (strict)        |
+| Tests         | pytest, pytest-asyncio | Vitest + React Testing Library |
+| E2E (Phase 9) | —                      | Playwright (main workflow)     |
 
 - **pre-commit** runs Ruff, Prettier, ESLint, basic file checks, and gitleaks
   secret scanning.
@@ -383,6 +394,7 @@ dogfoods OpenAPI.
 `test_*.py` file it finds.
 
 **Decision.**
+
 - Configure pytest with `testpaths = ["tests"]`.
 - Application modules must not be named `test_*.py` (use for example
   `execution_service.py`).

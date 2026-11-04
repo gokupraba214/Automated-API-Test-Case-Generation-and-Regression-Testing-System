@@ -1,0 +1,41 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.3
+    hooks:
+      - id: ruff-check
+        files: ^backend/.*\.py$
+      - id: ruff-format
+        files: ^backend/.*\.py$
+
+  - repo: local
+    hooks:
+      - id: prettier
+        name: Prettier check
+        entry: npm --prefix frontend exec -- prettier --check
+        language: system
+        types_or: [javascript, jsx, ts, tsx, json, css, markdown, yaml]
+        exclude: ^frontend/package-lock\.json$
+      - id: eslint
+        name: ESLint
+        entry: npm --prefix frontend run lint
+        language: system
+        files: ^frontend/.*\.(?:js|jsx|ts|tsx|mjs|cjs)$
+        pass_filenames: false
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.2
+    hooks:
+      - id: gitleaks-docker
+        entry: zricethezav/gitleaks:v8.24.2 git --pre-commit --redact --staged --verbose
+        pass_filenames: false

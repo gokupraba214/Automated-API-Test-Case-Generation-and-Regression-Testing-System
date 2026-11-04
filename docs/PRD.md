@@ -60,16 +60,16 @@ result history, and regression comparison** into one application.
 
 ## 3. Product Goals
 
-| # | Goal |
-|---|------|
-| 1 | Allow users to create projects for APIs they want to test. |
-| 2 | Import and inspect OpenAPI 3.x specifications. |
-| 3 | Generate useful initial test cases from paths, operations, parameters, request bodies, and response definitions. |
-| 4 | Allow users to review and manage generated test cases before execution. |
-| 5 | Execute tests safely in the background against a configured target API, with progress and cancellation. |
-| 6 | Persist test runs and their results. |
-| 7 | Compare runs and highlight newly failing or changed tests. |
-| 8 | Present results in a clear dashboard. |
+| #   | Goal                                                                                                             |
+| --- | ---------------------------------------------------------------------------------------------------------------- |
+| 1   | Allow users to create projects for APIs they want to test.                                                       |
+| 2   | Import and inspect OpenAPI 3.x specifications.                                                                   |
+| 3   | Generate useful initial test cases from paths, operations, parameters, request bodies, and response definitions. |
+| 4   | Allow users to review and manage generated test cases before execution.                                          |
+| 5   | Execute tests safely in the background against a configured target API, with progress and cancellation.          |
+| 6   | Persist test runs and their results.                                                                             |
+| 7   | Compare runs and highlight newly failing or changed tests.                                                       |
+| 8   | Present results in a clear dashboard.                                                                            |
 
 ### Success Indicators
 
@@ -81,11 +81,11 @@ result history, and regression comparison** into one application.
 
 ## 4. Target Users
 
-| Priority | Persona | Needs |
-|----------|---------|-------|
-| **Primary** | Software Developers | Build or maintain REST APIs and need a repeatable way to validate endpoints. |
-| **Secondary** | QA Engineers and Testers | Check API behaviour, maintain test coverage, and review regressions. |
-| **Later** | Small Development Teams | Shared projects, role-based access, scheduled runs, and CI/CD integration. *Not required for the first release.* |
+| Priority      | Persona                  | Needs                                                                                                            |
+| ------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| **Primary**   | Software Developers      | Build or maintain REST APIs and need a repeatable way to validate endpoints.                                     |
+| **Secondary** | QA Engineers and Testers | Check API behaviour, maintain test coverage, and review regressions.                                             |
+| **Later**     | Small Development Teams  | Shared projects, role-based access, scheduled runs, and CI/CD integration. _Not required for the first release._ |
 
 ## 5. Core Features
 
@@ -128,14 +128,14 @@ result history, and regression comparison** into one application.
 
 Generate an initial set of specification-driven test cases, such as:
 
-| Case type | Description |
-|-----------|-------------|
-| Valid request | Uses available example or schema-derived values. |
-| Missing required | Omits a required parameter or field. |
-| Invalid type / format | Sends a value of the wrong type or format. |
-| Boundary / limit | Exercises defined constraints (min/max, length, etc.). |
-| Unsupported input | Sends invalid input where meaningful. |
-| Unauthenticated | Omits credentials when the operation declares security. |
+| Case type             | Description                                             |
+| --------------------- | ------------------------------------------------------- |
+| Valid request         | Uses available example or schema-derived values.        |
+| Missing required      | Omits a required parameter or field.                    |
+| Invalid type / format | Sends a value of the wrong type or format.              |
+| Boundary / limit      | Exercises defined constraints (min/max, length, etc.).  |
+| Unsupported input     | Sends invalid input where meaningful.                   |
+| Unauthenticated       | Omits credentials when the operation declares security. |
 
 Each generated case records **why** it was generated and what it expects
 (ADR-011). Cases that need a value the specification does not provide (for
@@ -191,61 +191,61 @@ disabled until completed. Generated `DELETE` cases start disabled.
 
 Priority uses MoSCoW: **Must** · **Should** · **Could** · **Later**.
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-01 | Users can register, sign in, and sign out. | Must |
-| FR-02 | Users can create and manage API projects. | Must |
-| FR-03 | Users can upload OpenAPI 3.x JSON/YAML specifications. | Must |
-| FR-04 | The system validates and parses uploaded specifications. | Must |
-| FR-05 | The system lists operations discovered in a specification. | Must |
-| FR-06 | The system generates specification-driven test cases. | Must |
-| FR-07 | Users can review and manage test cases. | Must |
-| FR-08 | The system executes enabled tests against a target API. | Must |
-| FR-09 | The system stores test runs and individual results. | Must |
-| FR-10 | Users can compare two compatible test runs. | Must |
-| FR-11 | Users can inspect run summaries and individual results. | Must |
-| FR-12 | Users can create manual test cases. | Should |
-| FR-13 | Users can export a test report. | Could |
-| FR-14 | The system supports scheduled execution. | Later |
-| FR-15 | The system integrates with CI/CD pipelines. | Later |
-| FR-16 | Users can configure Bearer token and custom header authentication for a target API. | Must |
-| FR-17 | Test runs execute in the background with progress tracking and cancellation. | Must |
-| FR-18 | The system versions specifications and flags stale test cases after a re-import. | Must |
-| FR-19 | The system enforces an outbound network policy and requires target authorisation confirmation. | Must |
-| FR-20 | The system safeguards state-changing requests with a project setting and run confirmation. | Must |
-| FR-21 | Results store immutable request and assertion snapshots used for comparison. | Must |
+| ID    | Requirement                                                                                    | Priority |
+| ----- | ---------------------------------------------------------------------------------------------- | -------- |
+| FR-01 | Users can register, sign in, and sign out.                                                     | Must     |
+| FR-02 | Users can create and manage API projects.                                                      | Must     |
+| FR-03 | Users can upload OpenAPI 3.x JSON/YAML specifications.                                         | Must     |
+| FR-04 | The system validates and parses uploaded specifications.                                       | Must     |
+| FR-05 | The system lists operations discovered in a specification.                                     | Must     |
+| FR-06 | The system generates specification-driven test cases.                                          | Must     |
+| FR-07 | Users can review and manage test cases.                                                        | Must     |
+| FR-08 | The system executes enabled tests against a target API.                                        | Must     |
+| FR-09 | The system stores test runs and individual results.                                            | Must     |
+| FR-10 | Users can compare two compatible test runs.                                                    | Must     |
+| FR-11 | Users can inspect run summaries and individual results.                                        | Must     |
+| FR-12 | Users can create manual test cases.                                                            | Should   |
+| FR-13 | Users can export a test report.                                                                | Could    |
+| FR-14 | The system supports scheduled execution.                                                       | Later    |
+| FR-15 | The system integrates with CI/CD pipelines.                                                    | Later    |
+| FR-16 | Users can configure Bearer token and custom header authentication for a target API.            | Must     |
+| FR-17 | Test runs execute in the background with progress tracking and cancellation.                   | Must     |
+| FR-18 | The system versions specifications and flags stale test cases after a re-import.               | Must     |
+| FR-19 | The system enforces an outbound network policy and requires target authorisation confirmation. | Must     |
+| FR-20 | The system safeguards state-changing requests with a project setting and run confirmation.     | Must     |
+| FR-21 | Results store immutable request and assertion snapshots used for comparison.                   | Must     |
 
 ## 7. Non-Functional Requirements
 
-| Category | Requirement |
-|----------|-------------|
-| **Security** | Enforce authentication and project-level authorization; encrypt target credentials at rest; validate uploaded files and user input; block SSRF to restricted destinations by default. |
-| **Reliability** | Handle malformed specifications, unreachable APIs, timeouts, and unexpected responses without crashing the application. |
-| **Performance** | Keep normal UI interactions responsive. Runs execute in the background; progress updates at least every ~2 seconds. Default limits: 500 tests per run, 10 s request timeout (max 60 s), 1 MB response read limit. |
-| **Maintainability** | Separate parsing, generation, execution, persistence, and presentation responsibilities. |
-| **Usability** | Present actionable validation and execution errors. |
-| **Portability** | Self-hosted with Docker Compose (PostgreSQL, backend, frontend); no other infrastructure required. Configuration through documented environment variables. |
-| **Quality** | Linting, formatting, type checks, and tests run in pre-commit and CI (ADR-014). |
-| **Data integrity** | Associate every result with its project, test case, and execution run. |
+| Category            | Requirement                                                                                                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Security**        | Enforce authentication and project-level authorization; encrypt target credentials at rest; validate uploaded files and user input; block SSRF to restricted destinations by default.                             |
+| **Reliability**     | Handle malformed specifications, unreachable APIs, timeouts, and unexpected responses without crashing the application.                                                                                           |
+| **Performance**     | Keep normal UI interactions responsive. Runs execute in the background; progress updates at least every ~2 seconds. Default limits: 500 tests per run, 10 s request timeout (max 60 s), 1 MB response read limit. |
+| **Maintainability** | Separate parsing, generation, execution, persistence, and presentation responsibilities.                                                                                                                          |
+| **Usability**       | Present actionable validation and execution errors.                                                                                                                                                               |
+| **Portability**     | Self-hosted with Docker Compose (PostgreSQL, backend, frontend); no other infrastructure required. Configuration through documented environment variables.                                                        |
+| **Quality**         | Linting, formatting, type checks, and tests run in pre-commit and CI (ADR-014).                                                                                                                                   |
+| **Data integrity**  | Associate every result with its project, test case, and execution run.                                                                                                                                            |
 
 ## 8. Scope and Limitations
 
-| In scope (initial release) | Out of scope (initially) |
-|----------------------------|--------------------------|
-| Self-hosted deployment with Docker Compose | Hosted / SaaS multi-tenant mode |
-| REST API testing | Load and stress testing |
-| OpenAPI 3.0.x / 3.1.x single-file JSON and YAML | Swagger 2.0, external/remote `$ref`s |
-| Specification versioning and stale test detection | Browser/UI testing |
-| Specification-driven test generation | GraphQL and gRPC testing |
-| Manual test case editing | Full API mocking |
-| Background execution with progress and cancellation | Parallel requests within a run |
-| Bearer token and custom header target auth | OAuth flows, multiple environments, variables |
-| | Request chaining / data dependencies between tests |
-| Test history and run comparison | Automatic production traffic replay |
-| Single-user project ownership | Team collaboration and roles |
-| | AI/LLM-generated tests |
-| | Scheduled runs, CLI runner, CI/CD integration |
-| | Automatic data-retention policies |
+| In scope (initial release)                          | Out of scope (initially)                           |
+| --------------------------------------------------- | -------------------------------------------------- |
+| Self-hosted deployment with Docker Compose          | Hosted / SaaS multi-tenant mode                    |
+| REST API testing                                    | Load and stress testing                            |
+| OpenAPI 3.0.x / 3.1.x single-file JSON and YAML     | Swagger 2.0, external/remote `$ref`s               |
+| Specification versioning and stale test detection   | Browser/UI testing                                 |
+| Specification-driven test generation                | GraphQL and gRPC testing                           |
+| Manual test case editing                            | Full API mocking                                   |
+| Background execution with progress and cancellation | Parallel requests within a run                     |
+| Bearer token and custom header target auth          | OAuth flows, multiple environments, variables      |
+|                                                     | Request chaining / data dependencies between tests |
+| Test history and run comparison                     | Automatic production traffic replay                |
+| Single-user project ownership                       | Team collaboration and roles                       |
+|                                                     | AI/LLM-generated tests                             |
+|                                                     | Scheduled runs, CLI runner, CI/CD integration      |
+|                                                     | Automatic data-retention policies                  |
 
 ## 9. Assumptions and Constraints
 

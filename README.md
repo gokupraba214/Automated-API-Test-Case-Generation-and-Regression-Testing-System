@@ -3,7 +3,7 @@
 > Import an OpenAPI specification, generate test cases, run them against your
 > API, and catch regressions between runs. Self-hosted and local-first.
 
-**Status:** Phase 1 (Project Setup) in progress — backend and frontend foundations are in place.
+**Status:** Phase 1 foundations, Docker Compose, PostgreSQL, and pre-commit are complete. GitHub Actions CI and Dependabot remain.
 
 ```mermaid
 flowchart LR
@@ -12,21 +12,21 @@ flowchart LR
 
 ## Documentation
 
-| Document | Description |
-|----------|-------------|
-| [PRD](docs/PRD.md) | Product requirements, scope, and functional requirements |
+| Document                             | Description                                                      |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| [PRD](docs/PRD.md)                   | Product requirements, scope, and functional requirements         |
 | [Architecture](docs/ARCHITECTURE.md) | System design, run lifecycle, security boundaries, configuration |
-| [Database](docs/DATABASE.md) | Entities, relationships, and constraints |
-| [Decisions](docs/DECISIONS.md) | Architecture decision records (ADRs) and rationale |
-| [Development Rules](docs/RULES.md) | Coding standards, safety rules, tooling, review checklist |
-| [Design System](docs/DESIGN.md) | UI/UX direction, palette, components, and status labels |
-| [Tasks / Roadmap](docs/TASK.md) | Phased implementation plan with acceptance criteria |
-| [Project Memory](docs/MEMORY.md) | Current status, decisions summary, and open questions |
+| [Database](docs/DATABASE.md)         | Entities, relationships, and constraints                         |
+| [Decisions](docs/DECISIONS.md)       | Architecture decision records (ADRs) and rationale               |
+| [Development Rules](docs/RULES.md)   | Coding standards, safety rules, tooling, review checklist        |
+| [Design System](docs/DESIGN.md)      | UI/UX direction, palette, components, and status labels          |
+| [Tasks / Roadmap](docs/TASK.md)      | Phased implementation plan with acceptance criteria              |
+| [Project Memory](docs/MEMORY.md)     | Current status, decisions summary, and open questions            |
 
 ## Stack
 
-| Frontend | Backend | Data | Tooling |
-|----------|---------|------|---------|
+| Frontend                           | Backend                     | Data                                | Tooling                                                         |
+| ---------------------------------- | --------------------------- | ----------------------------------- | --------------------------------------------------------------- |
 | Next.js + TypeScript, Tailwind CSS | Python 3.12, FastAPI, HTTPX | PostgreSQL 16, SQLAlchemy + Alembic | Docker Compose, uv, npm, Ruff, ESLint, Prettier, GitHub Actions |
 
 ## Local Development
@@ -133,12 +133,30 @@ API docs: <http://localhost:8000/api/v1/docs>.
 
 ### Checks
 
-| Area | Backend (`backend/`) | Frontend (`frontend/`) |
-|------|----------------------|------------------------|
-| Lint | `uv run ruff check .` | `npm run lint` |
+| Area   | Backend (`backend/`)           | Frontend (`frontend/`) |
+| ------ | ------------------------------ | ---------------------- |
+| Lint   | `uv run ruff check .`          | `npm run lint`         |
 | Format | `uv run ruff format --check .` | `npm run format:check` |
-| Types | `uv run mypy` | `npm run typecheck` |
-| Tests | `uv run pytest` | — (Vitest pending) |
-| Build | — | `npm run build` |
+| Types  | `uv run mypy`                  | `npm run typecheck`    |
+| Tests  | `uv run pytest`                | — (Vitest pending)     |
+| Build  | —                              | `npm run build`        |
 
-Docker Compose, PostgreSQL, pre-commit, and CI are added in the remaining Phase 1 tasks.
+GitHub Actions CI and Dependabot are the remaining Phase 1 tasks.
+
+### Pre-commit hooks
+
+Install the hook runner with `uv`, then enable the repository hooks:
+
+```powershell
+uv tool install pre-commit
+pre-commit install
+```
+
+Run all configured hooks manually:
+
+```powershell
+pre-commit run --all-files
+```
+
+The ESLint and Prettier hooks use the frontend's npm dependencies. Gitleaks uses
+the official Docker hook and therefore requires Docker Desktop to be running.
