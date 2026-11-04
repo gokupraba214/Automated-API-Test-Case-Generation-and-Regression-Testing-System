@@ -4,8 +4,11 @@ version = "0.1.0"
 description = "FastAPI backend for the API Testing & Regression Platform."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic>=1.13,<2.0",
     "fastapi>=0.162.0",
+    "psycopg[binary]>=3.2,<4.0",
     "pydantic-settings>=2.16.2",
+    "sqlalchemy>=2.0,<3.0",
     "uvicorn[standard]>=0.54.0",
 ]
 
