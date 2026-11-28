@@ -307,12 +307,14 @@ All configuration uses environment variables documented in `.env.example`.
 | Packages      | `uv`                                | npm                                                   |
 | Lint / format | Ruff                                | ESLint + Prettier                                     |
 | Types         | mypy                                | `tsc --noEmit`                                        |
-| Tests         | pytest (+ PostgreSQL service in CI) | Vitest + React Testing Library; Playwright in Phase 9 |
+| Tests         | pytest (current tests use SQLite fixtures) | Vitest + React Testing Library; Playwright in Phase 9 |
 
 - **pre-commit** runs formatters, linters, file checks, and gitleaks.
 - **GitHub Actions** (`.github/workflows/ci.yml`) runs backend and frontend jobs on
-  pull requests and pushes to `main`, including an Alembic migration check and a
-  generated-API-types freshness check.
+  pull requests and pushes to `main`. The current workflow checks backend
+  dependencies, Ruff, mypy, and pytest, and frontend dependencies, ESLint,
+  TypeScript, Prettier, and `next build`. The CI migration check and generated
+  API-types freshness check remain Phase 1 tasks; see [TASK.md](TASK.md).
 - Execution tests use a controlled test API started inside the test suite with
   localhost targets enabled for tests only.
 

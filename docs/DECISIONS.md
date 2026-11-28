@@ -366,11 +366,12 @@ data. Automatic retention policies are deferred.
 
 - **pre-commit** runs Ruff, Prettier, ESLint, basic file checks, and gitleaks
   secret scanning.
-- **GitHub Actions** runs on pull requests and pushes to `main`:
-  - Backend: Ruff lint + format check, mypy, pytest against a PostgreSQL service
-    container, Alembic migration check.
-  - Frontend: ESLint, Prettier check, typecheck, Vitest, `next build`, and a
-    check that the generated API types are up to date (ADR-015).
+- **GitHub Actions** runs on pull requests and pushes to `main`. The current
+  workflow runs backend dependency installation, Ruff lint and format checks,
+  mypy, and pytest (the current tests use SQLite fixtures; no PostgreSQL service
+  is required). The frontend job runs dependency installation, ESLint,
+  Prettier, typecheck, and `next build`. CI migration checking, Vitest, and
+  generated API type freshness remain planned Phase 1 work; see [TASK.md](TASK.md).
 - Dependabot keeps dependencies and GitHub Actions current.
 
 ## ADR-015: Generated typed API client

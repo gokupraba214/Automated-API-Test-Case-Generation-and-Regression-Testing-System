@@ -96,12 +96,16 @@ Full rationale in [DECISIONS.md](DECISIONS.md).
 - [x] Added root pre-commit hooks for Ruff, Prettier, ESLint, file checks, and Gitleaks
 - [x] Frontend initialised (Next.js 16 App Router, TypeScript strict, Tailwind, ESLint/Prettier, `/api` rewrite, placeholder dashboard)
 - [x] `.gitignore`, `.env.example`, `.editorconfig`
+- [x] Added GitHub Actions CI with separate backend and frontend jobs, triggered by pushes and pull requests targeting `main`
+- [x] Added weekly Dependabot updates for npm, uv, Docker Compose, and GitHub Actions
+- [x] Updated Next.js and `eslint-config-next` to 16.4.6; `npm audit fix` applied and `npm audit` reports zero vulnerabilities
 
 </td>
 <td>
 
-- [ ] GitHub Actions CI and Dependabot
+- **In Progress / Awaiting Results:** GitHub Actions run for commit `7799b28`
 - [ ] Vitest, structured logging, generated API types (ADR-015)
+- [ ] CI migration check
 
 </td>
 <td>
@@ -122,7 +126,7 @@ Full rationale in [DECISIONS.md](DECISIONS.md).
 
 | #   | Question                                                | Notes                                                                                                                                                                                                                                    |
 | --- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Exact patch versions of dependencies                    | Locked in `backend/uv.lock` and `frontend/package-lock.json` (Next.js 16.4.4, React 19.3, FastAPI 0.162). `npm audit` reports 16 moderate dev-only advisories via `minimatch` in the ESLint toolchain; revisit when upstream fixes land. |
+| 1   | Exact patch versions of dependencies                    | Locked in `backend/uv.lock` and `frontend/package-lock.json` (Next.js and `eslint-config-next` 16.4.6, React 19.3, FastAPI 0.162). After `npm audit fix`, `npm audit` reports zero vulnerabilities. |
 | 2   | Final OpenAPI validation library                        | Confirm in Phase 4 (ADR-008)                                                                                                                                                                                                             |
 | 3   | Report export format (FR-13)                            | HTML, JSON, or both — decide in Phase 8                                                                                                                                                                                                  |
 | 4   | Encryption key rotation for target credentials          | Needed before first release                                                                                                                                                                                                              |
@@ -145,8 +149,8 @@ Record significant decisions in `DECISIONS.md` and summarise them here.
 ## 9. Next Session Starting Point
 
 1. Read `TASK.md` Phase 1 (remaining unchecked items).
-2. Add GitHub Actions CI (including a migration check) and Dependabot.
-3. Add Vitest, structured logging with redaction, and `openapi-typescript` generation.
+2. Confirm the GitHub Actions run for commit `7799b28`; its current status is In Progress / Awaiting Results.
+3. Continue the remaining Phase 1 work: the CI migration check, Vitest, structured logging with redaction, and `openapi-typescript` generation.
 
 **Implementation notes**
 
@@ -155,7 +159,9 @@ Record significant decisions in `DECISIONS.md` and summarise them here.
 - Database access is in `app/db/session.py`; sessions close after each request. Alembic configuration and the initial empty migration are in `backend/alembic.ini` and `backend/migrations/`; the metadata contains no business tables yet.
 - Root `compose.yaml` runs PostgreSQL 16 only. The backend and frontend currently run locally; `.env.example` contains matching `POSTGRES_*` settings and a Psycopg 3 `DATABASE_URL`. Preserve an existing `.env` and merge those settings manually.
 - `.pre-commit-config.yaml` pins Ruff, general file-check, and Gitleaks hook revisions. Prettier and ESLint use the installed frontend npm scripts/dependencies; Gitleaks uses its official Docker hook.
-- Added explicit LF rules for Prettier-targeted files in `.gitattributes` and formatted the 18 reported files. `pre-commit run prettier --all-files`, `pre-commit run --all-files`, `npm --prefix frontend run lint`, backend Ruff lint and format checks, and `git diff --check` all pass. GitHub Actions CI and Dependabot remain the next Phase 1 tasks.
+- Added explicit LF rules for Prettier-targeted files in `.gitattributes` and formatted the 18 reported files. `pre-commit run prettier --all-files`, `pre-commit run --all-files`, `npm --prefix frontend run lint`, backend Ruff lint and format checks, and `git diff --check` all pass.
+- Added `.github/workflows/ci.yml` with independent backend and frontend jobs and `.github/dependabot.yml` with weekly npm, uv, Docker Compose, and GitHub Actions updates. Backend lint, format, mypy, and pytest; frontend lint, typecheck, format, and production build; YAML syntax validation; and `git diff --check` passed locally. The GitHub Actions run triggered by commit `7799b28` is **In Progress / Awaiting Results**; do not record it as passed until confirmed.
+- Updated Next.js and `eslint-config-next` to 16.4.6 and applied `npm audit fix`; `npm audit` reports zero vulnerabilities, and `npm ci` succeeds. The CI/dependency changes were committed and pushed to `main` as `7799b28` (`ci: add GitHub Actions and Dependabot`); that commit was `main`'s HEAD and matched `origin/main` before these documentation edits.
 - `GET /api/v1/health` runs `SELECT 1`; missing configuration and database errors return the standard 503 error shape without exposing connection details. Backend tests override the database with SQLite and do not require PostgreSQL.
 - The frontend proxies `/api/*` to `BACKEND_URL` (server-side, default `http://localhost:8000`). `next.config.ts` resolves it from the process env / `frontend/.env*`, then the repository-root `.env` (only `BACKEND_URL` is read from it), then the default; the value is fixed at `next dev` start or `next build` time.
 - The error handlers keep `HTTPException` headers (e.g. `Allow` on 405, `WWW-Authenticate`). Status codes that are not in `HTTPStatus` (such as 599) map to code `http_error` instead of raising. `src/lib/api/health.ts` holds a temporary hand-written type until ADR-015 generation is added.

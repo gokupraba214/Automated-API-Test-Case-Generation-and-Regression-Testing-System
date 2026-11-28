@@ -15,8 +15,9 @@ only after verification. Decisions referenced as `ADR-NNN` are in
 > **Current phase:** Phase 1 — Project Setup and Tooling\
 > **Current milestone:** Establish the local development environment, tooling, and CI.\
 > **Done:** Task 1 — project foundation (backend and frontend initialised, health endpoint, placeholder dashboard, lint/format configs).\
-> **Done:** PostgreSQL Compose service, local backend/frontend/database verification, and pre-commit configuration.\
-> **Next task:** GitHub Actions CI and Dependabot.
+> **Done:** PostgreSQL Compose service, local backend/frontend/database verification, pre-commit configuration, GitHub Actions CI workflow, and Dependabot.\
+> **GitHub Actions status:** In Progress / Awaiting Results for commit `7799b28`; no hosted result has been confirmed.\
+> **Next task:** Continue the remaining Phase 1 tooling work and confirm the CI run.
 
 ## Roadmap Overview
 
@@ -63,8 +64,8 @@ flowchart LR
 
 - [x] Add `.gitignore`, `.env.example` (all variables from ARCHITECTURE §11), and `.editorconfig`.
 - [x] Add `.pre-commit-config.yaml` (Ruff, Prettier, ESLint, file checks, gitleaks). _Formatted the 18 initial Prettier failures and established LF rules for targeted files; `pre-commit run prettier --all-files` and `pre-commit run --all-files` pass._
-- [ ] Add GitHub Actions CI workflow with backend and frontend jobs (ADR-014).
-- [ ] Add Dependabot configuration.
+- [x] Add GitHub Actions CI workflow with backend and frontend jobs (ADR-014). _Backend: dependency installation, Ruff lint/format, mypy, and pytest. Frontend: dependency installation, ESLint, TypeScript, Prettier, and production build. Local validation passed; the hosted run for `7799b28` is In Progress / Awaiting Results._
+- [x] Add weekly Dependabot updates for npm (`/frontend`), uv (`/backend`), Docker Compose (`/`), and GitHub Actions (`/`).
 - [x] Update root README with setup instructions (local, without Docker; Docker steps follow with Compose).
 
 ### Backend
@@ -85,7 +86,7 @@ flowchart LR
 
 ### Frontend
 
-- [x] Initialise Next.js (App Router) with TypeScript strict mode and Node.js 22.
+- [x] Initialise Next.js (App Router) with TypeScript strict mode and Node.js 22. _Next.js and `eslint-config-next` are 16.4.6; `npm audit fix` was applied and `npm audit` reports zero vulnerabilities._
 - [-] Configure Tailwind CSS, ESLint, Prettier, and Vitest. _Tailwind, ESLint, and Prettier done; Vitest pending._
 - [x] Configure `/api/*` rewrite to the backend (ADR-003).
 - [ ] Set up OpenAPI type generation with `openapi-typescript` and a freshness check (ADR-015).
@@ -101,6 +102,11 @@ flowchart LR
 > **Acceptance criteria:** `docker compose up` starts the stack, the frontend
 > shows the backend health status, the backend connects to PostgreSQL, and
 > pre-commit and CI pass.
+
+> **Current verification:** Backend lint, formatting, type checking, and tests;
+> frontend lint, type checking, formatting, and production build; YAML syntax;
+> and `git diff --check` passed locally. The GitHub Actions run is still
+> **In Progress / Awaiting Results**.
 
 ## Phase 2 — Authentication and Authorization
 
