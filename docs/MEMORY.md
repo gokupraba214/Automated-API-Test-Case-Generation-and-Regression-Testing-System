@@ -99,13 +99,14 @@ Full rationale in [DECISIONS.md](DECISIONS.md).
 - [x] Added GitHub Actions CI with separate backend and frontend jobs, triggered by pushes and pull requests targeting `main`
 - [x] Added weekly Dependabot updates for npm, uv, Docker Compose, and GitHub Actions
 - [x] Updated Next.js and `eslint-config-next` to 16.4.6; `npm audit fix` applied and `npm audit` reports zero vulnerabilities
+- [x] Added JSON backend logging with redaction for credentials, cookies, tokens, configured secret headers, and exception text
 
 </td>
 <td>
 
 - **In Progress / Awaiting Results:** GitHub Actions run for commit `7799b28`
-- [ ] Vitest, structured logging, generated API types (ADR-015)
-- [ ] CI migration check
+- [ ] Vitest, generated API types (ADR-015)
+- [-] CI migration check configured; awaiting CI execution
 
 </td>
 <td>
@@ -150,7 +151,7 @@ Record significant decisions in `DECISIONS.md` and summarise them here.
 
 1. Read `TASK.md` Phase 1 (remaining unchecked items).
 2. Confirm the GitHub Actions run for commit `7799b28`; its current status is In Progress / Awaiting Results.
-3. Continue the remaining Phase 1 work: the CI migration check, Vitest, structured logging with redaction, and `openapi-typescript` generation.
+3. Confirm the CI migration check passes; then continue with Vitest and `openapi-typescript` generation.
 
 **Implementation notes**
 

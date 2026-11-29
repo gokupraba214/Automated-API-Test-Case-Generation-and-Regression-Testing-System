@@ -75,14 +75,14 @@ flowchart LR
 - [x] Initialise FastAPI with `/api/v1` router and the standard error format (ADR-017).
 - [x] Add settings from environment variables (Pydantic Settings).
 - [x] Add `GET /api/v1/health` (checks database connectivity with `SELECT 1`; returns 503 when unavailable).
-- [ ] Add structured logging with secret redaction helpers.
+- [x] Add structured logging with secret redaction helpers.
 - [x] Add initial backend tests (health endpoint and error format).
 
 ### Database
 
 - [x] Configure SQLAlchemy 2.x, the Psycopg 3 PostgreSQL driver, and Alembic.
 - [x] Add an initial empty migration and configure Alembic to use application settings and metadata.
-- [ ] Add a CI migration check.
+- [ ] Add a CI migration check against PostgreSQL 16. _Workflow is configured; awaiting a CI run to verify migration execution._
 
 ### Frontend
 

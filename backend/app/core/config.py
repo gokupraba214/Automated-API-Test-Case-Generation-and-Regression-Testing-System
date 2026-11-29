@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     app_name: str = "API Testing & Regression Platform"
     app_version: str = "0.1.0"
+    secret_headers: str = ""
 
     # Required once the database (Phase 1) and secret store (Phase 3) are implemented.
     database_url: SecretStr | None = None

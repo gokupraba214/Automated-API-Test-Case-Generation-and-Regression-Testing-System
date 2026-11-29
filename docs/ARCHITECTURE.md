@@ -284,6 +284,7 @@ All configuration uses environment variables documented in `.env.example`.
 | ----------------------------------------------------- | --------------------------------- | ------------------- |
 | `DATABASE_URL`                                        | PostgreSQL connection             | —                   |
 | `SECRET_ENCRYPTION_KEY`                               | Fernet key for target credentials | — (required)        |
+| `SECRET_HEADERS`                                      | Comma-separated additional header names to redact from logs | empty |
 | `SESSION_TTL_HOURS`                                   | Session lifetime                  | `168`               |
 | `REGISTRATION_ENABLED`                                | Allow new accounts                | `true`              |
 | `ALLOW_LOCALHOST_TARGETS`                             | Allow loopback targets            | `false`             |
